@@ -1,4 +1,4 @@
-/* SD.tour.render: cartão do tour e destaque do item. Não bloqueia a tela; só SD.core.dom. */
+/* SD.tour.render: cartão do tour, destaque do item e bloqueio do resto da página no tour obrigatório. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('../core/dom.js'));
@@ -12,6 +12,8 @@
 
   var ID = 'tour-cartao';
   var CLASSE = 'tour-alvo';
+  /* O botão de sair do aplicativo desktop continua valendo durante o bloqueio. */
+  var LIVRES = [ID, 'btn-sair-app'];
 
   /* acao: {rotulo, id, href?, principal?, aoClicar?}. Com href vira link, que leva o progresso junto. */
   function acao(a, doc) {
@@ -28,6 +30,14 @@
     return no;
   }
 
+  /* inert: sem clique nem teclado em tudo que não é o cartão. */
+  function travar(doc, sim) {
+    Array.prototype.forEach.call(doc.body.children, function (no) {
+      var id = no.getAttribute && no.getAttribute('id');
+      no.inert = sim && LIVRES.indexOf(id) < 0;
+    });
+  }
+
   function fechar(doc) {
     var antigo = doc.getElementById(ID);
     if (antigo && antigo.parentNode) { antigo.parentNode.removeChild(antigo); }
@@ -36,11 +46,12 @@
       doc.tourAlvo = null;
     }
     if (doc.body) {
+      travar(doc, false);
       doc.body.className = String(doc.body.className || '').split(' ').filter(function (c) { return c && c !== 'tour-aberto'; }).join(' ');
     }
   }
 
-  /* c: {titulo, texto, contador?, acoes}. */
+  /* c: {titulo, texto, contador?, acoes, travado?}. */
   function cartao(doc, c) {
     fechar(doc);
     var principal = null;
@@ -57,6 +68,7 @@
     ], doc);
     doc.body.appendChild(no);
     doc.body.className = (doc.body.className ? doc.body.className + ' ' : '') + 'tour-aberto';
+    if (c.travado) { travar(doc, true); }
     if (principal && principal.focus) { principal.focus({ preventScroll: true }); }
     return no;
   }
@@ -76,5 +88,5 @@
     return no;
   }
 
-  return { ID: ID, CLASSE: CLASSE, cartao: cartao, destacar: destacar, achar: achar, fechar: fechar };
+  return { ID: ID, CLASSE: CLASSE, cartao: cartao, destacar: destacar, achar: achar, travar: travar, fechar: fechar };
 });

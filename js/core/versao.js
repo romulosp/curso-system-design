@@ -12,6 +12,8 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.10.0', data: '2026-12-13', itens: [
+      'No primeiro acesso o tour vai até o fim; depois, é opcional pelo botão "Fazer o tour".'] },
     { versao: '1.9.0', data: '2026-12-13', itens: [
       'Tour guiado pelas telas do curso, com atalho para aprender a salvar o progresso no Google ou em arquivo.'] },
     { versao: '1.8.0', data: '2026-12-13', itens: [

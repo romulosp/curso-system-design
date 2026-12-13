@@ -25,7 +25,7 @@
     { pagina: 'desafio.html', alvo: 'desafio', titulo: 'Desafios', texto: 'Monte uma arquitetura para um caso real e compare.' },
     { pagina: 'progresso.html', alvo: 'sec-xp', secao: true, titulo: 'XP e certificado', texto: 'Aqui ficam seu XP, as conquistas, os panoramas e o certificado. Os próximos passos mostram como não perder nada.' },
     { pagina: 'progresso.html', alvo: 'nuvem', titulo: 'Salvar no Google',
-      texto: 'Clique em "Entrar com Google" para continuar em outro computador. A cópia fica numa pasta oculta do seu Drive e sincroniza sozinha. Depois de cerca de 1 hora, use "Reconectar".',
+      texto: 'O botão "Entrar com Google" leva seu progresso para outro computador. A cópia fica numa pasta oculta do seu Drive e sincroniza sozinha; depois de cerca de 1 hora, "Reconectar" renova o acesso.',
       semNuvem: { alvo: 'sec-backup', secao: true, texto: 'O login com o Google funciona no site publicado. Aqui, use o arquivo JSON dos próximos passos.' } },
     { pagina: 'progresso.html', alvo: 'btn-exportar', titulo: 'Salvar em arquivo', texto: '"Exportar progresso" baixa um arquivo JSON. Guarde como cópia sua e exporte de novo quando avançar.' },
     { pagina: 'progresso.html', alvo: 'sec-backup', secao: true, titulo: 'Restaurar e apagar',

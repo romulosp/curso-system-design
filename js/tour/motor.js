@@ -1,5 +1,5 @@
 /* SD.tour.motor: regras puras do tour. O passo vai no endereço (?tour=N, &so=salvar no atalho);
- * a única gravação é o "já visto" (sd.v1.tour). */
+ * a única gravação é sd.v1.tour: o passo do primeiro acesso, que é obrigatório, e depois o "já visto". */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('./passos.js'));
@@ -67,6 +67,17 @@
     if (!visto(store)) { store.set(CHAVE, { visto: true }); }
   }
 
+  /* Onde o tour obrigatório parou (1 quando ainda não começou). */
+  function passoSalvo(store) {
+    var v = store.get(CHAVE, null);
+    var n = v && v.passo;
+    return typeof n === 'number' && n % 1 === 0 && n >= 1 && n <= TOTAL ? n : 1;
+  }
+
+  function guardarPasso(store, n) {
+    if (!visto(store)) { store.set(CHAVE, { visto: false, passo: n }); }
+  }
+
   return { CHAVE: CHAVE, TOTAL: TOTAL, faixa: faixa, ler: ler, endereco: endereco, semTour: semTour, passo: passo,
-    visto: visto, marcarVisto: marcarVisto };
+    visto: visto, marcarVisto: marcarVisto, passoSalvo: passoSalvo, guardarPasso: guardarPasso };
 });

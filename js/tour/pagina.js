@@ -1,5 +1,6 @@
-/* SD.tour.pagina: liga o tour em cada tela. Mostra o convite na primeira visita à trilha e o passo pedido no
- * endereço. O tour só aponta: quem entra, exporta ou apaga é sempre o aluno. */
+/* SD.tour.pagina: liga o tour em cada tela. No primeiro acesso ele é obrigatório: não fecha, bloqueia o resto da
+ * página e continua de onde parou. Depois, só abre pelo botão e pode ser fechado. O tour só aponta: quem entra,
+ * exporta ou apaga é sempre o aluno. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) {
@@ -21,6 +22,8 @@
     var render = SD.tour.render;
     var store = SD.core.store;
     var pagina = SD.app.navegacao.paginaDe(win.location.pathname);
+    /* Sem armazenamento não dá para lembrar que foi feito: aí o tour não é forçado. */
+    var obrigatorio = !motor.visto(store) && store.persistent !== false;
 
     function comNuvem() {
       return !!(SD.nuvem && SD.nuvem.config && SD.nuvem.config.disponivel(win.location).ok);
@@ -32,6 +35,7 @@
     }
 
     function encerrar() {
+      obrigatorio = false;
       motor.marcarVisto(store);
       render.fechar(doc);
       anotar(motor.semTour(win.location.search));
@@ -42,7 +46,7 @@
       var outra = SD.tour.passos.LISTA[destino - 1].pagina !== pagina;
       return { rotulo: rotulo, id: id, principal: principal, href: outra ? motor.endereco(destino, salvar) : null,
         aoClicar: function () {
-          motor.marcarVisto(store);
+          if (obrigatorio) { motor.guardarPasso(store, destino); }
           if (!outra) { mostrar(destino, salvar); }
         } };
     }
@@ -50,41 +54,47 @@
     function mostrar(n, salvar) {
       var p = motor.passo(n, salvar, comNuvem());
       var acoes = [];
+      if (obrigatorio) { motor.guardarPasso(store, n); }
       if (p.anterior !== null) { acoes.push(ir(p.anterior, salvar, 'Voltar', 'tour-voltar')); }
       if (p.proximo !== null) {
         acoes.push(ir(p.proximo, salvar, 'Próximo', 'tour-proximo', true));
-        acoes.push({ rotulo: 'Pular o tour', id: 'tour-pular', aoClicar: encerrar });
       } else {
         acoes.push({ rotulo: 'Concluir', id: 'tour-concluir', principal: true, aoClicar: encerrar });
       }
+      if (!obrigatorio) {
+        if (n === 1) { acoes.push(ir(SD.tour.passos.SALVAR.primeiro, true, 'Só como salvar', 'tour-salvar')); }
+        if (p.proximo !== null) { acoes.push({ rotulo: 'Sair do tour', id: 'tour-pular', aoClicar: encerrar }); }
+      }
       var resto = motor.semTour(win.location.search);
       anotar(resto + (resto ? '&' : '?') + 'tour=' + n + (salvar ? '&so=salvar' : ''));
-      render.cartao(doc, { titulo: p.titulo, texto: p.texto, contador: 'Passo ' + p.posicao + ' de ' + p.total, acoes: acoes });
+      render.cartao(doc, { titulo: p.titulo, texto: p.texto, acoes: acoes, travado: obrigatorio,
+        contador: 'Passo ' + p.posicao + ' de ' + p.total + (obrigatorio ? ' · primeiro acesso' : '') });
       render.destacar(doc, p.alvo, p.secao);
     }
 
-    function convidar() {
-      var atalho = SD.tour.passos.SALVAR.primeiro;
-      render.cartao(doc, { titulo: 'Quer conhecer o curso em 3 minutos?',
-        texto: 'O tour mostra cada tela e como salvar seu progresso no Google ou em um arquivo.',
-        acoes: [ir(1, false, 'Começar', 'tour-comecar', true), ir(atalho, true, 'Só quero saber como salvar', 'tour-salvar'),
-          { rotulo: 'Agora não', id: 'tour-nao', aoClicar: encerrar }] });
+    /* Primeiro acesso fora da tela do passo atual: só resta continuar. */
+    function chamar(n) {
+      render.cartao(doc, { titulo: 'Continue o tour', travado: true,
+        texto: 'No primeiro acesso o tour vai até o fim. Depois o curso fica livre e o tour, opcional.',
+        acoes: [ir(n, false, 'Continuar', 'tour-continuar', true)] });
     }
 
     if (doc.addEventListener) {
       doc.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && doc.getElementById(render.ID) && doc.getElementById(render.ID).parentNode) { encerrar(); }
+        var c = doc.getElementById(render.ID);
+        if (e.key === 'Escape' && !obrigatorio && c && c.parentNode) { encerrar(); }
       });
     }
 
     var pedido = motor.ler(win.location.search);
-    if (pedido && SD.tour.passos.LISTA[pedido.n - 1].pagina === pagina) {
-      motor.marcarVisto(store);
+    var noLugar = !!pedido && SD.tour.passos.LISTA[pedido.n - 1].pagina === pagina;
+    if (obrigatorio) {
+      var n = noLugar && !pedido.salvar ? pedido.n : motor.passoSalvo(store);
+      if (SD.tour.passos.LISTA[n - 1].pagina === pagina) { mostrar(n, false); } else { chamar(n); }
+    } else if (noLugar) {
       mostrar(pedido.n, pedido.salvar);
-    } else if (pagina === 'index.html' && !motor.visto(store)) {
-      convidar();
     }
-    return { mostrar: mostrar, convidar: convidar, encerrar: encerrar };
+    return { mostrar: mostrar, encerrar: encerrar };
   }
 
   /* Espera os scripts da página montarem a tela antes de destacar qualquer item. */

@@ -32,3 +32,7 @@
 .graficos { display: grid; gap: 0.75rem; }
 
 .graficos canvas { width: 100%; height: auto; border: 1px solid var(--cor-borda); border-radius: 0.4rem; background: #fff; }
+
+.premissas { margin: 1.5rem 0; padding: 0.75rem 1rem; border: 1px solid var(--cor-borda); border-radius: 0.5rem; background: var(--cor-superficie); }
+
+.premissas summary { cursor: pointer; font-weight: 700; }

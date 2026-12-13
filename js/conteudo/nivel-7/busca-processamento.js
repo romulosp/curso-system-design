@@ -58,13 +58,31 @@
       ],
       capacidade: {
         enunciado: 'Um catálogo de 50 milhões de produtos, 2 KB de texto cada, com índice de tamanho igual ao texto e 1 réplica.',
-        passos: [
-          'Texto: 50 milhões × 2 KB = 100 GB.',
-          'Índice: cerca de 100 GB, mais 1 réplica = 200 GB.',
-          'Com partes de 25 GB: 4 partes primárias e 4 réplicas.',
-          'Em 3 máquinas, cada uma guarda cerca de 67 GB e uma pode cair.'
+        dados: [
+          { valor: '50 milhões de produtos de 2 KB',
+            origem: 'Vêm do enunciado.' },
+          { valor: 'índice do tamanho do texto',
+            origem: 'Do enunciado: o índice invertido ocupa mais ou menos o mesmo que o texto indexado.' },
+          { valor: '1 réplica',
+            origem: 'Do enunciado: uma segunda cópia do índice.' },
+          { valor: 'partes de 25 GB e 3 máquinas',
+            origem: 'Premissas: partes (shards) de algumas dezenas de GB são fáceis de mover; 3 máquinas é o mínimo confortável.' }
         ],
-        resultado: '4 partes com uma réplica em 3 máquinas cobrem o volume com folga para crescer.'
+        passos: [
+          { objetivo: 'Tamanho do texto',
+            conta: '50.000.000 × 2 = 100.000.000 KB',
+            porque: 'Cerca de 100 GB. O índice tem o mesmo tamanho, 100 GB.' },
+          { objetivo: 'Índice com a réplica',
+            conta: '100 × 2 = 200 GB',
+            porque: 'A cópia original e a réplica.' },
+          { objetivo: 'Partes principais',
+            conta: '100 ÷ 25 = 4 partes',
+            porque: 'E mais 4 réplicas, uma de cada.' },
+          { objetivo: 'Quanto cada máquina guarda',
+            conta: '200 ÷ 3 ≈ 67 GB',
+            porque: 'Se uma máquina cair, cada parte dela ainda tem a outra cópia nas duas restantes.' }
+        ],
+        resultado: '4 partes, cada uma com 1 réplica, em 3 máquinas: cobrem o volume e sobra espaço para crescer.'
       }
     },
     errosEntrevista: [

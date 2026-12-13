@@ -55,6 +55,30 @@
   background: var(--cor-superficie);
 }
 
+.calculo h5 { margin: 1.25rem 0 0.4rem; font-size: 1rem; }
+
+.calculo .enunciado { font-weight: 600; }
+
+.passos-calculo { padding-left: 1.4rem; }
+
+.passos-calculo li { margin: 0 0 1rem; }
+
+.passos-calculo p { margin: 0.2rem 0; }
+
+.passo-objetivo { font-weight: 700; }
+
+/* A conta em destaque; quebra a linha em telas estreitas em vez de cortar. */
+.passo-conta {
+  padding: 0.4rem 0.6rem;
+  border-left: 4px solid var(--cor-destaque);
+  background: var(--cor-selo-fundo);
+  color: var(--cor-selo-texto);
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.passo-porque { color: var(--cor-texto-suave); }
+
 .sumario {
   padding: 0.75rem 1rem;
   border: 1px solid var(--cor-borda);

@@ -57,14 +57,38 @@
         { falha: 'Texto de um documento vira instrução para o modelo.', mitigacao: 'Tratar conteúdo externo como dado e limitar o que o modelo pode executar.' }
       ],
       capacidade: {
-        enunciado: 'Chegam 20 pedidos por segundo, cada resposta com 500 tokens, e cada GPU gera 2.500 tokens por segundo no total.',
-        passos: [
-          'Tokens a gerar: 20 × 500 = 10.000 por segundo.',
-          'GPUs: 10.000 ÷ 2.500 = 4.',
-          'Com folga de 50% para o pico e a queda de uma máquina: 6 GPUs.',
-          'Cada resposta leva 500 tokens a 40 por segundo: cerca de 12 s, com cerca de 250 pedidos em andamento.'
+        enunciado: 'Chegam 20 pedidos por segundo, cada resposta com 500 tokens, e cada GPU gera 2.500 tokens por segundo no ' +
+          'total.',
+        dados: [
+          { valor: '20 pedidos/s e 500 tokens por resposta',
+            origem: 'Vêm do enunciado. Token é um pedaço de palavra.' },
+          { valor: '2.500 tokens/s por GPU',
+            origem: 'Do enunciado: o total que uma GPU gera atendendo vários pedidos juntos.' },
+          { valor: '50% de folga',
+            origem: 'Premissa: margem para o pico e para uma máquina cair. É maior que a de servidores comuns porque GPU demora a ' +
+              'ligar.' },
+          { valor: '40 tokens/s por resposta',
+            origem: 'Premissa: velocidade em que cada resposta individual é gerada. É menor que o total da GPU porque ela atende ' +
+              'várias ao mesmo tempo.' }
         ],
-        resultado: '6 GPUs atendem com folga; transmitir a resposta evita que os 12 s pareçam travamento.'
+        passos: [
+          { objetivo: 'Tokens a gerar por segundo',
+            conta: '20 × 500 = 10.000 tokens/s',
+            porque: 'Pedidos × tamanho da resposta.' },
+          { objetivo: 'GPUs no limite',
+            conta: '10.000 ÷ 2.500 = 4 GPUs',
+            porque: 'Sem nenhuma sobra.' },
+          { objetivo: 'GPUs com 50% de folga',
+            conta: '4 × 1,5 = 6 GPUs',
+            porque: 'Com uma a menos, as 5 restantes ainda dão conta.' },
+          { objetivo: 'Duração de uma resposta',
+            conta: '500 ÷ 40 = 12,5 segundos',
+            porque: 'Tamanho dividido pela velocidade.' },
+          { objetivo: 'Respostas em andamento ao mesmo tempo',
+            conta: '20 × 12,5 = 250 pedidos',
+            porque: 'Lei de Little: chegada × tempo.' }
+        ],
+        resultado: '6 GPUs atendem com folga. Mostrar o texto conforme é gerado evita que os 12 segundos pareçam travamento.'
       }
     },
     errosEntrevista: [

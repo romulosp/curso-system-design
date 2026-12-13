@@ -12,6 +12,8 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.11.0', data: '2026-12-13', itens: [
+      'Explicações revisadas: todo cálculo diz de onde vem cada número, e todas as questões explicam cada alternativa.'] },
     { versao: '1.10.0', data: '2026-12-13', itens: [
       'No primeiro acesso o tour vai até o fim; depois, é opcional pelo botão "Fazer o tour".'] },
     { versao: '1.9.0', data: '2026-12-13', itens: [

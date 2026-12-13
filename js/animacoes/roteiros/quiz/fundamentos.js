@@ -27,7 +27,7 @@
       ] },
     { id: 'quiz/fundamentos-q4', tipo: 'grafico', titulo: '99,9% de disponibilidade em horas', max: 88, unidade: 'h/ano',
       passos: [
-        { legenda: 'O ano tem 8.760 horas. Com 99% de disponibilidade, ficam fora 87,6 horas.', barras: [b('99%', 87.6)] },
+        { legenda: 'O ano tem 8.760 horas (365 × 24). Com 99% de disponibilidade, fica fora 1% delas: 87,6 horas.', barras: [b('99%', 87.6)] },
         { legenda: 'Com 99,9%, o tempo fora é 0,1% do ano: cerca de 8,8 horas.', barras: [b('99%', 87.6), b('99,9%', 8.8, { destaque: true })] },
         { legenda: 'Cada "9" a mais divide o tempo fora por dez: 99,99% dá menos de 1 hora.', barras: [b('99%', 87.6), b('99,9%', 8.8, { destaque: true }), b('99,99%', 0.9)] }
       ] },

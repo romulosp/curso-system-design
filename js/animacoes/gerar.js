@@ -8,7 +8,8 @@
 
   function capacidade(item) {
     var cap = item.aprofundamento.capacidade;
-    var linhas = ['Problema: ' + cap.enunciado].concat(cap.passos, ['Resultado: ' + cap.resultado]);
+    var linhas = ['Problema: ' + cap.enunciado].concat(
+      cap.passos.map(function (p) { return p.objetivo + ': ' + p.conta; }), ['Resultado: ' + cap.resultado]);
     return {
       id: item.id + '/capacidade', tipo: 'calculo', titulo: 'A conta, passo a passo', linhas: linhas,
       passos: linhas.map(function (t, i) { return { legenda: t, ate: i }; })

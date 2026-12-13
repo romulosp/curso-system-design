@@ -62,14 +62,36 @@
         { falha: 'Fila liberando mais rápido que o sistema aguenta.', mitigacao: 'Liberação controlada pela saúde do sistema (latência e erros), não por um número fixo.' }
       ],
       capacidade: {
-        enunciado: 'O checkout aguenta 2.000 pedidos/min. Às 20h00 chegam 600.000 pessoas para uma oferta. Como dimensionar a sala de espera?',
-        passos: [
-          'Liberação: 2.000 pessoas/min (mantendo a taxa de erro abaixo de 1%).',
-          'Tempo para atender todos: 600.000 ÷ 2.000 = 300 min = 5 horas, se ninguém desistir.',
-          'Com estoque de 50.000 unidades, a fila pode parar de liberar depois de cerca de 50.000 compras: 25 min.',
-          'Token bucket por usuário: 5 req/s com rajada de 20, suficiente para navegação humana e bloqueando robôs.'
+        enunciado: 'O checkout aguenta 2.000 pedidos/min. Às 20h00 chegam 600.000 pessoas para uma oferta. Como dimensionar a ' +
+          'sala de espera?',
+        dados: [
+          { valor: '2.000 pedidos por minuto',
+            origem: 'Vem do enunciado: a capacidade medida do checkout.' },
+          { valor: '600.000 pessoas',
+            origem: 'Vem do enunciado.' },
+          { valor: '50.000 unidades',
+            origem: 'Premissa: o estoque da oferta. Depois de vendido, não adianta liberar mais ninguém.' },
+          { valor: '5 req/s com rajada de 20',
+            origem: 'Premissa: uma pessoa navegando quase nunca passa de 5 requisições por segundo; uma página que carrega várias ' +
+              'coisas de uma vez cabe na rajada de 20. Um robô passa disso e é barrado.' }
         ],
-        resultado: 'Fila liberando 2.000/min, encerrada quando o estoque acabar (cerca de 25 min), e aviso claro de tempo estimado para os demais.'
+        passos: [
+          { objetivo: 'Quantas pessoas liberar por minuto',
+            conta: '2.000 × 1 = 2.000 pessoas/min',
+            porque: 'A sala de espera libera no ritmo que o checkout aguenta, acompanhando se os erros ficam abaixo de 1%.' },
+          { objetivo: 'Tempo para atender a fila inteira',
+            conta: '600.000 ÷ 2.000 = 300 minutos',
+            porque: '300 minutos são 5 horas, se ninguém desistir.' },
+          { objetivo: 'Tempo até o estoque acabar',
+            conta: '50.000 ÷ 2.000 = 25 minutos',
+            porque: 'Contando que cada pessoa liberada compra uma unidade. É o cenário mais rápido; se parte desistir, demora um ' +
+              'pouco mais.' },
+          { objetivo: 'Máximo que um usuário faz em 10 segundos no token bucket',
+            conta: '20 + 5 × 10 = 70 requisições',
+            porque: 'O balde começa com 20 fichas e ganha 5 por segundo. Isso dá folga para navegar e limita robôs.' }
+        ],
+        resultado: 'Fila liberando 2.000 pessoas por minuto, encerrada quando o estoque acabar (cerca de 25 minutos), com o tempo ' +
+          'estimado visível para quem espera.'
       }
     },
     errosEntrevista: [

@@ -60,14 +60,42 @@
         { falha: 'Pedido salvo, mas evento não publicado (ou o contrário).', mitigacao: 'Padrão outbox transacional.' }
       ],
       capacidade: {
-        enunciado: 'À meia-noite chegam 120.000 pedidos em 10 minutos. Cada pagamento leva 400 ms e o provedor aceita até 300 cobranças simultâneas.',
-        passos: [
-          'Taxa de chegada: 120.000 ÷ 600 s = 200 pedidos/s.',
-          'Um consumidor processa 1 ÷ 0,4 s = 2,5 pagamentos/s. Para acompanhar a chegada: 200 ÷ 2,5 = 80 consumidores.',
-          'Limite do provedor: 300 simultâneos ÷ 0,4 s = 750/s, então 80 consumidores (200/s) cabem com folga.',
-          'Com só 40 consumidores (100/s), a fila acumula 100/s × 600 s = 60.000 pedidos e esvazia em mais 10 minutos depois do pico.'
+        enunciado: 'À meia-noite chegam 120.000 pedidos em 10 minutos. Cada pagamento leva 400 ms e o provedor aceita até 300 ' +
+          'cobranças simultâneas.',
+        dados: [
+          { valor: '120.000 pedidos em 10 minutos',
+            origem: 'Vem do enunciado.' },
+          { valor: '600 segundos',
+            origem: 'São os 10 minutos: 10 × 60.' },
+          { valor: '400 ms = 0,4 s',
+            origem: 'Tempo de um pagamento, do enunciado. 1.000 ms são 1 segundo.' },
+          { valor: '300 cobranças simultâneas',
+            origem: 'Limite do provedor de pagamento, do enunciado.' },
+          { valor: '40 consumidores',
+            origem: 'Cenário de comparação: o que acontece com metade do necessário.' }
         ],
-        resultado: '80 consumidores processam em tempo real; com 40, o último cliente recebe a confirmação cerca de 20 minutos após a meia-noite, mas nada cai.'
+        passos: [
+          { objetivo: 'Quantos pedidos chegam por segundo',
+            conta: '120.000 ÷ 600 = 200 pedidos/s',
+            porque: 'Total dividido pelos segundos.' },
+          { objetivo: 'Quantos pagamentos um consumidor faz por segundo',
+            conta: '1 ÷ 0,4 = 2,5 pagamentos/s',
+            porque: 'Cada um leva 0,4 s, fazendo um de cada vez.' },
+          { objetivo: 'Consumidores para acompanhar a chegada',
+            conta: '200 ÷ 2,5 = 80 consumidores',
+            porque: 'Com menos que isso, a fila cresce.' },
+          { objetivo: 'O máximo que o provedor permite',
+            conta: '300 ÷ 0,4 = 750 pagamentos/s',
+            porque: 'Muito acima dos 200/s, então os 80 consumidores cabem no limite.' },
+          { objetivo: 'Fila acumulada no fim do pico com 40 consumidores',
+            conta: '(200 − 100) × 600 = 60.000 pedidos',
+            porque: '40 × 2,5 = 100 por segundo; chegam 200, então sobram 100 a cada segundo.' },
+          { objetivo: 'Tempo para esvaziar essa fila depois do pico',
+            conta: '60.000 ÷ 100 = 600 segundos',
+            porque: 'São mais 10 minutos.' }
+        ],
+        resultado: '80 consumidores processam em tempo real. Com 40, o último cliente recebe a confirmação cerca de 20 minutos ' +
+          'depois da meia-noite, mas nada cai.'
       }
     },
     errosEntrevista: [

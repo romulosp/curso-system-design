@@ -46,7 +46,7 @@
         { nome: 'Drenagem de conexões', explicacao: 'Antes de desligar um servidor, o balanceador para de mandar pedidos novos e espera os que estão em andamento terminarem.' }
       ],
       metricas: [
-        { nome: 'Uso de CPU e req/s por instância', explicacao: 'Gatilhos típicos de autoscaling: CPU média acima de 60% a 70% ou req/s acima do medido em teste de carga.' },
+        { nome: 'Uso de CPU e req/s por instância', explicacao: 'Gatilhos típicos de autoscaling: CPU média acima de 60% a 70% ou req/s acima de 70% do medido em teste de carga. Não se espera chegar a 100% porque a máquina nova leva minutos para ligar e a fila cresce muito antes disso.' },
         { nome: 'Latência p99 por instância', explicacao: 'Uma instância com p99 muito pior que as outras indica máquina doente ou desbalanceamento.' },
         { nome: 'Tempo de subida de uma instância', explicacao: 'Se uma máquina leva 4 minutos para ficar pronta e o pico cresce em 1 minuto, o autoscaling sozinho não salva: é preciso pré-escalar.' },
         { nome: 'Taxa de erro do health check', explicacao: 'Quantas instâncias estão fora do grupo saudável. Se muitas saem ao mesmo tempo, a carga das restantes dispara.' },
@@ -60,14 +60,38 @@
         { falha: 'O próprio balanceador vira ponto único de falha.', mitigacao: 'Balanceadores em par ativo-ativo ou serviço gerenciado multi-zona, com DNS apontando para mais de um.' }
       ],
       capacidade: {
-        enunciado: 'O teste de carga mostra que uma instância atende 400 req/s com p99 de 200 ms. O pico previsto é 9.000 req/s e uma zona de disponibilidade inteira pode cair.',
-        passos: [
-          'Instâncias para o pico: 9.000 ÷ 400 = 22,5, ou seja, 23.',
-          'Folga para trabalhar a 70%: 23 ÷ 0,7 ≈ 33 instâncias.',
-          'Distribuídas em 3 zonas: 11 por zona. Se uma zona cai, sobram 22 instâncias, que ainda atendem 22 × 400 = 8.800 req/s, perto do pico.',
-          'Para sobreviver à perda de uma zona sem degradar, use 12 por zona (36 no total): sobram 24 × 400 = 9.600 req/s.'
+        enunciado: 'O teste de carga mostra que uma instância atende 400 req/s com p99 de 200 ms. O pico previsto é 9.000 req/s e ' +
+          'uma zona de disponibilidade inteira pode cair.',
+        dados: [
+          { valor: '400 req/s por instância',
+            origem: 'Vem do teste de carga: até esse volume a instância responde com p99 de 200 ms, ou seja, 99 em cada 100 ' +
+              'pedidos em até 200 ms.' },
+          { valor: '9.000 req/s',
+            origem: 'Vem do enunciado: o pico previsto.' },
+          { valor: '0,7 (trabalhar a 70%)',
+            origem: 'É a utilização alvo: cada instância planejada para no máximo 70% do que aguentou no teste (280 req/s). Os 30% ' +
+              'que sobram absorvem erro de previsão, pedidos mais pesados e máquinas lentas. Perto de 100%, a fila cresce e ' +
+              'a latência dispara.' },
+          { valor: '3 zonas',
+            origem: 'Premissa usual: zonas são data centers separados na mesma região. Com 3, a perda de uma deixa 2 no ar.' }
         ],
-        resultado: '36 instâncias em 3 zonas, pré-escaladas antes do pico, com autoscaling como reserva.'
+        passos: [
+          { objetivo: 'Mínimo de instâncias para o pico, todas a 100%',
+            conta: '9.000 ÷ 400 = 22,5 instâncias',
+            porque: 'Não existe meia instância: arredondamos para cima, 23.' },
+          { objetivo: 'Instâncias para cada uma ficar em no máximo 70%',
+            conta: '23 ÷ 0,7 ≈ 32,9 instâncias',
+            porque: 'Arredondando para cima, 33. Em 3 zonas, são 11 por zona.' },
+          { objetivo: 'O que sobra se uma zona cair, com 11 por zona',
+            conta: '22 × 400 = 8.800 req/s',
+            porque: 'Sobram 2 zonas × 11 = 22 instâncias. No limite elas fazem 8.800, menos que os 9.000 do pico. Não basta.' },
+          { objetivo: 'Capacidade com 12 por zona depois de perder uma zona',
+            conta: '24 × 400 = 9.600 req/s',
+            porque: 'Sobram 2 zonas × 12 = 24 instâncias, que passam dos 9.000 (ficam a cerca de 94% de uso, só enquanto a zona ' +
+              'não volta).' }
+        ],
+        resultado: '36 instâncias (12 em cada uma das 3 zonas), ligadas antes do pico, com autoscaling como reserva. Com tudo no ' +
+          'ar, cada uma atende 250 req/s, cerca de 63% do que aguenta.'
       }
     },
     errosEntrevista: [

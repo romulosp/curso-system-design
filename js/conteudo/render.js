@@ -58,9 +58,26 @@
     ].concat(filhos), doc);
   }
 
+  /* Primeiro de onde vem cada número; depois cada passo com o objetivo, a conta e o porquê. */
+  function calculo(item, doc) {
+    var cap = item.aprofundamento.capacidade;
+    return dom.el('div', { class: 'calculo' }, [
+      dom.el('p', { class: 'enunciado' }, cap.enunciado, doc),
+      dom.el('h5', {}, 'De onde vêm os números', doc), pares(cap.dados, 'valor', 'origem', doc, item.id + '/dado-'),
+      dom.el('h5', {}, 'A conta, passo a passo', doc),
+      dom.el('ol', { class: 'passos-calculo' }, cap.passos.map(function (p) {
+        return dom.el('li', {}, [
+          dom.el('p', { class: 'passo-objetivo' }, p.objetivo, doc),
+          dom.el('p', { class: 'passo-conta' }, p.conta, doc),
+          dom.el('p', { class: 'passo-porque' }, p.porque, doc)
+        ], doc);
+      }), doc),
+      dom.el('p', { class: 'resultado' }, [dom.el('strong', {}, 'Resultado: ', doc), cap.resultado], doc)
+    ], doc);
+  }
+
   function aprofundamento(item, doc) {
     var ap = item.aprofundamento;
-    var cap = ap.capacidade;
     return secao(item, 'aprofundamento', 'Aprofundamento técnico', [
       dom.el('h4', {}, 'Algoritmos e técnicas', doc), pares(ap.algoritmos, 'nome', 'explicacao', doc, item.id + '/alg-'),
       dom.el('h4', {}, 'Métricas de decisão', doc), pares(ap.metricas, 'nome', 'explicacao', doc, item.id + '/met-'),
@@ -75,11 +92,7 @@
       ], doc),
       gerado('falhas', item, doc),
       dom.el('h4', {}, 'Cálculo de capacidade', doc),
-      dom.el('div', { class: 'calculo' }, [
-        dom.el('p', { class: 'enunciado' }, cap.enunciado, doc),
-        dom.el('ol', {}, cap.passos.map(function (p) { return dom.el('li', {}, p, doc); }), doc),
-        dom.el('p', { class: 'resultado' }, [dom.el('strong', {}, 'Resultado: ', doc), cap.resultado], doc)
-      ], doc),
+      calculo(item, doc),
       gerado('capacidade', item, doc)
     ], doc);
   }

@@ -47,7 +47,10 @@
     if (!cap || !texto(cap.enunciado) || !texto(cap.resultado)) {
       erros.push('aprofundamento.capacidade: enunciado e resultado obrigatórios');
     }
-    verificarLista(cap && cap.passos, 'aprofundamento.capacidade.passos', MINIMOS.passos, erros);
+    verificarLista(cap && cap.dados, 'aprofundamento.capacidade.dados', 2, erros, par('valor', 'origem'));
+    verificarLista(cap && cap.passos, 'aprofundamento.capacidade.passos', MINIMOS.passos, erros, function (p) {
+      return !!p && texto(p.objetivo) && texto(p.conta) && texto(p.porque);
+    });
   }
 
   /* quantidade: mínimo de questões; um módulo aprofundado tem 5 a mais. */

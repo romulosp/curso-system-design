@@ -58,13 +58,29 @@
       ],
       capacidade: {
         enunciado: 'São 100 mil documentos com 20 trechos cada, vetores de 1.536 números de 4 bytes.',
-        passos: [
-          'Trechos: 100.000 × 20 = 2 milhões.',
-          'Cada vetor: 1.536 × 4 = cerca de 6 KB.',
-          'Vetores: 2 milhões × 6 KB = cerca de 12 GB, sem contar o índice e o texto.',
-          'Com índice e texto, reservar perto de 25 GB de memória e disco, mais uma réplica.'
+        dados: [
+          { valor: '100 mil documentos com 20 trechos cada',
+            origem: 'Vem do enunciado. Trecho é um pedaço do documento.' },
+          { valor: '1.536 números de 4 bytes',
+            origem: 'Do enunciado: é o tamanho do vetor que representa o significado do trecho. Cada número decimal ocupa 4 bytes.' },
+          { valor: 'o dobro para índice e texto',
+            origem: 'Premissa: o índice de vetores e o texto original ocupam mais ou menos outro tanto.' }
         ],
-        resultado: 'Um banco com extensão de vetores em uma máquina de 64 GB comporta o volume, com réplica.'
+        passos: [
+          { objetivo: 'Quantos trechos existem',
+            conta: '100.000 × 20 = 2.000.000 trechos',
+            porque: 'Documentos × trechos.' },
+          { objetivo: 'Tamanho de um vetor',
+            conta: '1.536 × 4 = 6.144 bytes',
+            porque: 'Cerca de 6 KB.' },
+          { objetivo: 'Tamanho de todos os vetores',
+            conta: '2.000.000 × 6 = 12.000.000 KB',
+            porque: 'Cerca de 12 GB, sem o índice e o texto.' },
+          { objetivo: 'Espaço a reservar',
+            conta: '12 × 2 = 24 GB',
+            porque: 'Perto de 25 GB de memória e disco, mais uma réplica.' }
+        ],
+        resultado: 'Um banco com extensão de vetores numa máquina de 64 GB comporta o volume, com réplica em outra máquina.'
       }
     },
     errosEntrevista: [

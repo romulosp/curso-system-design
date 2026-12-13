@@ -22,6 +22,16 @@
   <main id="conteudo" class="conteudo leitura" tabindex="-1">
     <noscript><p class="aviso">Este curso precisa de JavaScript ativado no navegador.</p></noscript>
     <div id="simulador"></div>
+    <details class="premissas">
+      <summary>De onde vêm os números do simulador</summary>
+      <p>São valores de exemplo, redondos para a conta ser fácil. Num projeto real eles saem de testes de carga.</p>
+      <ul>
+        <li><strong>500 req/s por servidor</strong>, com 50 ms por pedido. O site começa com 4 servidores, ou seja, 4 × 500 = 2.000 req/s.</li>
+        <li><strong>90% leituras e 10% escritas</strong>. O banco aguenta 2.000 leituras/s e 1.000 escritas/s.</li>
+        <li><strong>60%</strong> é a ocupação que o autoscaling tenta manter, para sobrar folga. Um servidor novo leva 60 s para ligar.</li>
+        <li><strong>Cache com 90% de acerto</strong>: de cada 100 leituras, só 10 chegam ao banco.</li>
+      </ul>
+    </details>
   </main>
   <script src="js/core/random.js"></script>
   <script src="js/core/store.js"></script>

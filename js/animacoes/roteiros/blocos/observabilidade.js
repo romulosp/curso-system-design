@@ -67,7 +67,7 @@
           barras: [b('Dias', 30, { destaque: true })] },
         { legenda: 'Taxa 2: dura 15 dias.',
           barras: [b('Dias', 15, { destaque: true })] },
-        { legenda: 'Taxa 10: acaba em 3 dias. É caso de acordar alguém.',
+        { legenda: 'Taxa 10: acaba em 30 ÷ 10 = 3 dias. É caso de acordar alguém.',
           barras: [b('Dias', 3, { alerta: true })] }
       ] },
     { id: P + 'met-3', tipo: 'grafico', titulo: 'Tempo para detectar e para recuperar', max: 60, unidade: 'minutos',

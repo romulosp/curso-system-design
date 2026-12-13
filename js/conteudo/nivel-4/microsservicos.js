@@ -63,12 +63,34 @@
       ],
       capacidade: {
         enunciado: 'A tela de pedido chama 5 serviços em série, cada um com 99,9% de disponibilidade e 40 ms de latência média.',
-        passos: [
-          'Disponibilidade composta: 0,999^5 ≈ 0,995, ou seja, 99,5%.',
-          'Em um mês de 43.200 minutos, 0,5% de indisponibilidade dá cerca de 216 minutos fora, contra 43 minutos de um serviço só.',
-          'Latência em série: 5 × 40 ms = 200 ms. Chamando 3 deles em paralelo pelo BFF: 40 + 40 + 40 = 120 ms (dois em série mais o grupo paralelo).'
+        dados: [
+          { valor: '99,9% = 0,999',
+            origem: 'Disponibilidade de cada serviço, do enunciado.' },
+          { valor: '40 ms',
+            origem: 'Latência média de cada serviço, do enunciado.' },
+          { valor: '43.200 minutos',
+            origem: 'É um mês de 30 dias: 30 × 24 × 60.' },
+          { valor: '3 serviços em paralelo',
+            origem: 'Proposta: os que não dependem um do outro são chamados ao mesmo tempo.' }
         ],
-        resultado: 'Dividir em serviços cobra em disponibilidade e latência; paralelismo, cache e fallback precisam compensar.'
+        passos: [
+          { objetivo: 'Disponibilidade da tela, que precisa dos 5 serviços',
+            conta: '0,999 × 0,999 × 0,999 × 0,999 × 0,999 ≈ 0,995',
+            porque: 'Em série, a tela só funciona se os 5 funcionarem, então as chances se multiplicam: 99,5%.' },
+          { objetivo: 'Minutos fora do ar por mês da tela',
+            conta: '43.200 × 0,005 = 216 minutos',
+            porque: '0,005 é o 0,5% que falta para 100%.' },
+          { objetivo: 'Minutos fora do ar por mês de um serviço só',
+            conta: '43.200 × 0,001 = 43,2 minutos',
+            porque: '0,001 é o 0,1% que falta para 99,9%.' },
+          { objetivo: 'Latência chamando os 5 em série',
+            conta: '5 × 40 = 200 ms',
+            porque: 'Um espera o outro, então os tempos se somam.' },
+          { objetivo: 'Latência com 3 deles em paralelo (pelo BFF)',
+            conta: '40 + 40 + 40 = 120 ms',
+            porque: 'Dois continuam em série (40 + 40) e os três juntos custam só o tempo de um (40).' }
+        ],
+        resultado: 'Dividir em serviços cobra em disponibilidade e latência; paralelismo, cache e plano B precisam compensar.'
       }
     },
     errosEntrevista: [

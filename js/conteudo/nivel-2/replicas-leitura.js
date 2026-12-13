@@ -59,14 +59,37 @@
         { falha: 'Split brain: dois nós aceitam escrita ao mesmo tempo.', mitigacao: 'Eleição com quórum e cercamento (fencing) do principal antigo.' }
       ],
       capacidade: {
-        enunciado: 'Um catálogo recebe 30.000 consultas/s, sendo 92% leitura. Cada nó do banco aguenta 5.000 consultas/s com folga.',
-        passos: [
-          'Escritas: 8% de 30.000 = 2.400/s, todas no principal (cabem em um nó).',
-          'Leituras: 92% de 30.000 = 27.600/s.',
-          'Réplicas: 27.600 ÷ 5.000 = 5,52, ou seja, 6 réplicas; mais 1 de reserva para failover e manutenção = 7.',
-          'Se o cache da camada anterior absorver 80% das leituras, sobram 5.520/s: 2 réplicas mais 1 de reserva bastam.'
+        enunciado: 'Um catálogo recebe 30.000 consultas/s, sendo 92% leitura. Cada nó do banco aguenta 5.000 consultas/s com ' +
+          'folga.',
+        dados: [
+          { valor: '30.000 consultas/s, 92% leitura',
+            origem: 'Vem do enunciado. Se 92% é leitura, o restante (8%) é escrita.' },
+          { valor: '5.000 consultas/s por nó',
+            origem: 'Vem do enunciado, já com folga.' },
+          { valor: '+1 réplica de reserva',
+            origem: 'Regra N + 1: uma a mais do que o necessário, para uma cair ou entrar em manutenção sem faltar capacidade.' },
+          { valor: 'cache com 80% de acerto',
+            origem: 'Premissa para comparar: de cada 100 leituras, 80 são resolvidas pelo cache e só 20 chegam ao banco.' }
         ],
-        resultado: '1 principal e 7 réplicas sem cache, ou 1 principal e 3 réplicas com cache de 80% de acerto. Cache e réplicas se somam.'
+        passos: [
+          { objetivo: 'Escritas por segundo, que vão todas ao principal',
+            conta: '30.000 × 0,08 = 2.400 escritas/s',
+            porque: '8% do total. Cabem num nó de 5.000.' },
+          { objetivo: 'Leituras por segundo',
+            conta: '30.000 × 0,92 = 27.600 leituras/s',
+            porque: '92% do total.' },
+          { objetivo: 'Réplicas para essas leituras',
+            conta: '27.600 ÷ 5.000 ≈ 5,5 réplicas',
+            porque: 'Arredondando para cima, 6. Com 1 de reserva, 7.' },
+          { objetivo: 'Leituras que chegam ao banco se houver cache',
+            conta: '27.600 × 0,2 = 5.520 leituras/s',
+            porque: 'Só os 20% que o cache não resolve.' },
+          { objetivo: 'Réplicas nesse caso',
+            conta: '5.520 ÷ 5.000 ≈ 1,1 réplicas',
+            porque: 'Arredondando para cima, 2. Com 1 de reserva, 3.' }
+        ],
+        resultado: '1 principal e 7 réplicas sem cache, ou 1 principal e 3 réplicas com cache de 80% de acerto. Cache e réplicas ' +
+          'se somam.'
       }
     },
     errosEntrevista: [

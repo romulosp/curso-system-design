@@ -32,15 +32,15 @@
     ],
     estudoDeCaso: {
       titulo: 'As tentativas que viraram ataque',
-      situacao: 'Três camadas repetiam 3 vezes cada. Uma lentidão de 30 segundos virou até 27 vezes mais tráfego no serviço.',
-      decisao: 'Repetir só na camada mais externa, com espera sorteada e um orçamento de 10%.',
+      situacao: 'Três camadas tentavam 3 vezes cada. Como uma multiplica a outra (3 × 3 × 3), uma lentidão de 30 segundos virou até 27 vezes mais tráfego no serviço.',
+      decisao: 'Repetir só na camada mais externa, com espera sorteada e um limite (orçamento) de repetições de no máximo 10% do tráfego normal.',
       resultado: 'Na falha seguinte, o serviço recebeu pouco tráfego extra e voltou sozinho.'
     },
     aprofundamento: {
       algoritmos: [
         { nome: 'Máquina de três estados', explicacao: 'Fechado: chamadas passam e falhas são contadas. Aberto: chamadas são recusadas na hora com fallback. Meio-aberto: depois do tempo de espera, algumas chamadas de teste passam; se derem certo, fecha; se falharem, abre de novo.' },
         { nome: 'Janela deslizante de falhas', explicacao: 'Em vez de contar falhas seguidas, mede a taxa de erro nas últimas N chamadas ou segundos (ex.: abre se mais de 50% de 20 chamadas falharem), com volume mínimo para não abrir por acaso.' },
-        { nome: 'Backoff exponencial com jitter', explicacao: 'Espera base × 2^tentativa, com um sorteio sobre o valor. Sem o jitter, milhares de clientes tentam de novo no mesmo instante (thundering herd).' },
+        { nome: 'Backoff exponencial com jitter', explicacao: 'A espera dobra a cada tentativa: base × 2^tentativa. Com base de 1 s: 1 s, 2 s, 4 s. Um sorteio sobre o valor (jitter) impede que milhares de clientes tentem de novo no mesmo instante (thundering herd).' },
         { nome: 'Bulkhead', explicacao: 'Cada dependência tem seu próprio pool de conexões ou threads. Se recomendações travam, esgotam só o pool delas, não o do checkout.' },
         { nome: 'Prazo propagado (deadline)', explicacao: 'O pedido leva quanto tempo ainda resta. Cada serviço desconta o que gastou e desiste se não der mais.' },
         { nome: 'Orçamento de retries', explicacao: 'As novas tentativas só podem ser uma fração pequena do tráfego. Passou disso, o sistema para de repetir.' }
@@ -49,7 +49,7 @@
         { nome: 'Estado do disjuntor e transições', explicacao: 'Quantas vezes abriu e por quanto tempo; aberturas frequentes indicam dependência doente ou limite mal calibrado.' },
         { nome: 'Taxa de fallback', explicacao: 'Fração de respostas degradadas; mede o impacto visível para o usuário.' },
         { nome: 'Latência p99 da dependência', explicacao: 'Base para escolher o timeout: um pouco acima do p99 normal.' },
-        { nome: 'Fator de amplificação de retries', explicacao: 'Chamadas reais ÷ chamadas originais. Com 3 retries em 3 camadas, uma falha pode virar até 4 × 4 × 4 = 64 chamadas.' },
+        { nome: 'Fator de amplificação de retries', explicacao: 'Chamadas reais ÷ chamadas originais. Com 3 novas tentativas, cada camada chama até 4 vezes (a original mais 3); em 3 camadas, uma falha pode virar 4 × 4 × 4 = 64 chamadas.' },
         { nome: 'Pedidos recusados com o disjuntor aberto', explicacao: 'Quantos pedidos foram respondidos com o substituto, sem chamar a dependência.' },
         { nome: 'Threads ocupadas esperando', explicacao: 'Quantas estão paradas aguardando a dependência. É o caminho para o travamento em cascata.' }
       ],
@@ -60,13 +60,32 @@
         { falha: 'Fallback que também depende do serviço caído.', mitigacao: 'Fallback local e estático (cache, "mais vendidos" pré-calculado) e teste com caos.' }
       ],
       capacidade: {
-        enunciado: 'O checkout recebe 1.000 req/s e chama recomendações com timeout de 2 s. Recomendações ficam lentas e todas as chamadas esperam o timeout. O pool do checkout tem 500 threads.',
-        passos: [
-          'Pela lei de Little, threads ocupadas = 1.000 req/s × 2 s = 2.000, quatro vezes o pool de 500.',
-          'O pool esgota em cerca de 0,5 s e o checkout passa a recusar tudo: a falha se espalhou.',
-          'Com timeout de 200 ms: 1.000 × 0,2 = 200 threads, cabe no pool. Com circuit breaker aberto, a chamada nem é feita e o custo cai para quase zero.'
+        enunciado: 'O checkout recebe 1.000 req/s e chama recomendações com timeout de 2 s. Recomendações ficam lentas e todas as ' +
+          'chamadas esperam o timeout. O pool do checkout tem 500 threads.',
+        dados: [
+          { valor: '1.000 req/s',
+            origem: 'Vem do enunciado.' },
+          { valor: '2 s de timeout',
+            origem: 'Do enunciado: quanto o checkout espera antes de desistir.' },
+          { valor: '500 threads',
+            origem: 'Do enunciado. Cada requisição em andamento ocupa uma thread; acabando as threads, ninguém mais é atendido.' },
+          { valor: '200 ms de timeout',
+            origem: 'Proposta: um valor um pouco acima do tempo normal da dependência. 200 ms = 0,2 s.' }
         ],
-        resultado: 'Timeout curto mais disjuntor mantém o checkout vivo; sem eles, uma dependência secundária derruba a loja em menos de um segundo.'
+        passos: [
+          { objetivo: 'Threads ocupadas esperando com timeout de 2 s',
+            conta: '1.000 × 2 = 2.000 threads',
+            porque: 'Lei de Little: pedidos em andamento = chegada por segundo × tempo de cada um. É quatro vezes o pool de 500.' },
+          { objetivo: 'Em quanto tempo o pool acaba',
+            conta: '500 ÷ 1.000 = 0,5 segundo',
+            porque: 'Chegam 1.000 por segundo e nenhum libera a thread tão cedo. Depois disso o checkout recusa tudo: a falha se ' +
+              'espalhou.' },
+          { objetivo: 'Threads ocupadas com timeout de 200 ms',
+            conta: '1.000 × 0,2 = 200 threads',
+            porque: 'Cabe no pool de 500. Com o disjuntor aberto a chamada nem é feita e o custo cai para quase zero.' }
+        ],
+        resultado: 'Timeout curto mais disjuntor mantêm o checkout vivo. Sem eles, uma dependência secundária derruba a loja em ' +
+          'menos de um segundo.'
       }
     },
     errosEntrevista: [

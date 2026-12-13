@@ -59,7 +59,7 @@
       passos: [
         { legenda: 'Cada serviço tem 99,9% de disponibilidade.', barras: [b('Um serviço', 99.9, { destaque: true })] },
         { legenda: 'Cinco em série: 0,999^5 ≈ 99,5% para a operação inteira.', barras: [b('Um serviço', 99.9), b('5 em série', 99.5, { alerta: true })] },
-        { legenda: '99,5% são cerca de 44 horas fora por ano, contra 8,8 horas de um serviço só.', barras: [b('1 serviço (h/ano)', 8.8, { texto: '8,8 h' }),
+        { legenda: '99,5% quer dizer 0,5% fora: 0,005 × 8.760 horas = cerca de 44 horas por ano, contra 8,8 horas de um serviço só.', barras: [b('1 serviço (h/ano)', 8.8, { texto: '8,8 h' }),
           b('5 em série (h/ano)', 44, { alerta: true, texto: '44 h' })] }
       ] },
     { id: P + 'met-3', tipo: 'grafico', titulo: 'Frequência e independência de deploy', max: 30, unidade: 'deploys/semana',

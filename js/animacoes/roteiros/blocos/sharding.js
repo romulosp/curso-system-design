@@ -20,7 +20,7 @@
       passos: [
         { legenda: 'Com 3 shards, chave mod 3 espalha bem: cerca de um terço em cada.', barras: [b('A', 33), b('B', 33), b('C', 33)] },
         { legenda: 'Ao passar para 4 shards, a conta muda para chave mod 4.', barras: [b('A', 25), b('B', 25), b('C', 25), b('D', 25, { destaque: true })] },
-        { legenda: 'Quase todas as chaves mudam de lugar: cerca de N/(N+1) = 3/4, ou 75%.', barras: [b('Ficam', 25), b('Mudam', 75, { alerta: true })] }
+        { legenda: 'Quase todas as chaves mudam de lugar: cerca de 3 em cada 4, ou 75% (N ÷ (N + 1), com N = 3).', barras: [b('Ficam', 25), b('Mudam', 75, { alerta: true })] }
       ] },
     { id: P + 'alg-2', titulo: 'Hash consistente: o anel', nos: [n('a', 'Shard A', 50, 12), n('b2', 'Shard B', 86, 50), n('c', 'Shard C', 50, 88),
       n('d', 'Shard D (novo)', 14, 50), n('k', 'Chave', 72, 22)],

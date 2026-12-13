@@ -58,13 +58,39 @@
       ],
       capacidade: {
         enunciado: 'Um sistema tem 2 milhões de logins por dia e o hash de senha leva 100 ms de um núcleo.',
-        passos: [
-          'Média: 2.000.000 ÷ 86.400 = cerca de 23 logins por segundo.',
-          'No pico (10 vezes a média): 230 logins por segundo.',
-          'Cada núcleo faz 10 hashes por segundo: 230 ÷ 10 = 23 núcleos.',
-          'Com tokens de 15 minutos, os outros pedidos só verificam assinatura, em menos de 1 ms.'
+        dados: [
+          { valor: '2 milhões de logins por dia',
+            origem: 'Vem do enunciado.' },
+          { valor: '86.400 segundos',
+            origem: 'É um dia inteiro: 24 horas × 60 minutos × 60 segundos. Dividir o total do dia por ele dá a média por segundo.' },
+          { valor: 'pico = 10 vezes a média',
+            origem: 'Premissa: login se concentra em poucos horários (manhã, campanhas), por isso usamos um fator alto.' },
+          { valor: '100 ms = 0,1 s por hash',
+            origem: 'Do enunciado. O hash de senha é lento de propósito, para dificultar quem tenta adivinhar senhas.' },
+          { valor: '0,7 (trabalhar a 70%)',
+          origem: 'Utilização alvo: planejamos cada núcleo ocupado em no máximo 70%, deixando 30% de folga.' },
+        { valor: 'token de 15 minutos',
+            origem: 'Premissa: depois do login o usuário recebe uma prova assinada que vale por esse tempo.' }
         ],
-        resultado: 'O hash lento pede cerca de 23 núcleos no pico, só para login; o restante do tráfego usa o token.'
+        passos: [
+          { objetivo: 'Logins por segundo, em média',
+            conta: '2.000.000 ÷ 86.400 ≈ 23 logins/s',
+            porque: 'Total do dia dividido pelos segundos do dia.' },
+          { objetivo: 'Logins por segundo no pico',
+            conta: '23 × 10 = 230 logins/s',
+            porque: 'Aplicando o fator de pico.' },
+          { objetivo: 'Hashes que um núcleo faz por segundo',
+            conta: '1 ÷ 0,1 = 10 hashes/s',
+            porque: 'Um hash ocupa o núcleo inteiro por 0,1 s.' },
+          { objetivo: 'Núcleos necessários no pico',
+            conta: '230 ÷ 10 = 23 núcleos',
+            porque: 'Esse é o mínimo, com os núcleos a 100%.' },
+          { objetivo: 'Núcleos para trabalhar a 70%',
+            conta: '23 ÷ 0,7 ≈ 33 núcleos',
+            porque: 'A mesma margem de segurança usada para servidores.' }
+        ],
+        resultado: 'Cerca de 33 núcleos no pico só para o login (23 é o mínimo sem folga). Os outros pedidos só conferem a ' +
+          'assinatura do token, em menos de 1 ms.'
       }
     },
     errosEntrevista: [

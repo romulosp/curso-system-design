@@ -94,7 +94,7 @@
       nos: [n('u', 'Usuários', 14, 50), n('r', 'Pedidos por segundo', 50, 50), n('d', 'Dados por ano', 86, 50)],
       passos: [
         { legenda: '1 milhão de pessoas usam por dia, com 10 pedidos cada.', ativos: ['u'], notas: { u: '1 milhão' } },
-        { legenda: '10 milhões ÷ 86.400 = cerca de 115 pedidos por segundo; no pico, 3 vezes mais.', ativos: ['r'], notas: { r: 'pico 350/s' }, pacotes: [{ de: 'u', para: 'r' }] },
+        { legenda: '10 milhões ÷ 86.400 (os segundos de um dia) = cerca de 115 pedidos por segundo; no pico, 3 vezes mais.', ativos: ['r'], notas: { r: 'pico 350/s' }, pacotes: [{ de: 'u', para: 'r' }] },
         { legenda: 'Se 1 em 10 grava 1 KB, são cerca de 365 GB por ano.', ativos: ['d'], notas: { d: '365 GB' }, pacotes: [{ de: 'r', para: 'd' }] }
       ] },
     { id: 'fundamentos/alg-4', tipo: 'grafico', titulo: 'Lei de Amdahl', max: 10, unidade: 'vezes mais rápido',

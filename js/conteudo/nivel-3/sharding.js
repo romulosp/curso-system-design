@@ -41,16 +41,16 @@
     aprofundamento: {
       algoritmos: [
         { nome: 'Por faixa (range)', explicacao: 'Usuários 1 a 1M no shard A, 1M a 2M no B. Bom para consultas por intervalo, mas os IDs novos (mais ativos) caem todos no último shard.' },
-        { nome: 'Hash simples (chave mod N)', explicacao: 'Distribui bem, mas ao passar de N para N + 1 shards quase todas as chaves mudam de lugar (cerca de N/(N+1) delas).' },
-        { nome: 'Hash consistente', explicacao: 'Shards e chaves ficam num anel; cada chave vai para o próximo shard no sentido horário. Adicionar o N-ésimo shard move só cerca de 1/N das chaves. Nós virtuais equilibram a distribuição.' },
+        { nome: 'Hash simples (chave mod N)', explicacao: 'O shard é o resto da divisão da chave por N. Distribui bem, mas ao passar de N para N + 1 quase toda chave muda de lugar: cerca de N em cada N + 1. De 3 para 4 shards, 3 em cada 4, ou 75%.' },
+        { nome: 'Hash consistente', explicacao: 'Shards e chaves ficam num anel; cada chave vai para o próximo shard no sentido horário. Adicionar um shard move só a parte que ele assume, cerca de 1 ÷ N das chaves (com 4 shards, um quarto). Nós virtuais equilibram a distribuição.' },
         { nome: 'Shards lógicos', explicacao: 'Cria-se de início muitos shards lógicos (ex.: 4.096) distribuídos em poucos servidores físicos. Crescer é mover shards lógicos inteiros, sem recalcular chaves (abordagem do Instagram).' },
         { nome: 'Tabela de diretório', explicacao: 'Um serviço guarda em qual shard está cada chave. Permite mover um cliente grande sem mudar uma fórmula.' },
         { nome: 'Migração com escrita dupla', explicacao: 'Para mover dados sem parar: gravar nos dois lugares, copiar o antigo, conferir e só então trocar a leitura.' }
       ],
       metricas: [
-        { nome: 'Desbalanceamento entre shards', explicacao: 'Razão entre o shard mais carregado e a média. Acima de 1,5 indica chave ruim ou hot key.' },
+        { nome: 'Desbalanceamento entre shards', explicacao: 'Carga do shard mais cheio dividida pela média. Se a média é 1.000 req/s e um recebe 1.500, a razão é 1,5. Acima disso, a chave escolhida está concentrando tráfego (hot key).' },
         { nome: 'Fração de consultas entre shards', explicacao: 'Se mais de 10% das consultas precisam de vários shards, a chave escolhida não combina com o acesso.' },
-        { nome: 'Ocupação por shard', explicacao: 'Disco e escrita por shard; planeje a divisão quando passar de 60% a 70%.' },
+        { nome: 'Ocupação por shard', explicacao: 'Disco e escrita por shard. Planeje a divisão ao passar de 60% a 70% da capacidade: mover dados leva dias e também consome o shard, então é preciso sobra.' },
         { nome: 'Chaves movidas por rebalanceamento', explicacao: 'Quanto dado precisa migrar ao adicionar capacidade; hash consistente e shards lógicos minimizam.' },
         { nome: 'Operações por shard', explicacao: 'Escritas e leituras por segundo em cada um. Um shard muito acima dos outros é um ponto quente.' },
         { nome: 'Progresso da migração', explicacao: 'Quanto já foi copiado e se os dois lados conferem. Só se troca a leitura com 100% e sem diferenças.' }
@@ -63,13 +63,35 @@
       ],
       capacidade: {
         enunciado: 'Uma rede social grava 60.000 escritas/s e guarda 400 TB. Cada shard aguenta 5.000 escritas/s e 4 TB com folga.',
-        passos: [
-          'Por escrita: 60.000 ÷ 5.000 = 12 shards.',
-          'Por armazenamento: 400 ÷ 4 = 100 shards.',
-          'O maior número manda: 100 shards físicos. Para crescer sem recalcular chaves, crie 1.024 shards lógicos (cerca de 10 por servidor).',
-          'Ao adicionar o 101º servidor com hash simples, cerca de 99% das chaves mudariam; com shards lógicos, movem-se só os ~10 shards lógicos que vão para ele (cerca de 1%).'
+        dados: [
+          { valor: '60.000 escritas/s e 400 TB',
+            origem: 'Vêm do enunciado.' },
+          { valor: '5.000 escritas/s e 4 TB por shard',
+            origem: 'Vêm do enunciado, já com folga.' },
+          { valor: '1.024 shards lógicos',
+            origem: 'Escolha de projeto: bem mais divisões do que servidores (é uma potência de 2, fácil de redistribuir). Cada ' +
+              'servidor recebe várias.' },
+          { valor: '101º servidor',
+            origem: 'Cenário: o que acontece ao adicionar um servidor aos 100.' }
         ],
-        resultado: '100 servidores com 1.024 shards lógicos; aqui o volume de dados, não a escrita, define o tamanho.'
+        passos: [
+          { objetivo: 'Shards exigidos pela escrita',
+            conta: '60.000 ÷ 5.000 = 12 shards',
+            porque: 'Cada um aceita 5.000 escritas por segundo.' },
+          { objetivo: 'Shards exigidos pelo volume guardado',
+            conta: '400 ÷ 4 = 100 shards',
+            porque: 'Cada um guarda 4 TB.' },
+          { objetivo: 'Shards lógicos em cada servidor',
+            conta: '1.024 ÷ 100 ≈ 10,2 shards lógicos',
+            porque: 'Vale o maior número acima (100 servidores), senão falta disco. Cada um cuida de cerca de 10 lógicos.' },
+          { objetivo: 'Chaves que mudam de lugar com hash simples ao ir de 100 para 101',
+            conta: '100 ÷ 101 ≈ 0,99',
+            porque: 'Ou seja, 99%: a conta "chave mod N" muda para quase toda chave quando N muda.' },
+          { objetivo: 'Chaves que mudam com shards lógicos',
+            conta: '10 ÷ 1.024 ≈ 0,0098',
+            porque: 'Cerca de 1%: só os ~10 shards lógicos que vão para o servidor novo se movem.' }
+        ],
+        resultado: '100 servidores com 1.024 shards lógicos. Aqui o volume de dados, e não a escrita, define o tamanho.'
       }
     },
     errosEntrevista: [

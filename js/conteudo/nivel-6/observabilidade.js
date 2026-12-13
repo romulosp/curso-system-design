@@ -13,7 +13,7 @@
     oQueE: [
       'Observabilidade é conseguir explicar o que o sistema está fazendo a partir do que ele emite: métricas (números ao longo do tempo), logs (o registro de cada acontecimento) e traces (o caminho de um pedido por todos os serviços).',
       'SLI é a medida do que o usuário sente, como a porcentagem de pedidos que respondem certo em menos de 300 ms. SLO é a meta para essa medida, como 99,9% em 30 dias.',
-      'O orçamento de erro é o que sobra da meta: com 99,9%, 0,1% dos pedidos pode falhar. Enquanto há saldo, o time publica novidades; quando acaba, a prioridade passa a ser estabilidade.'
+      'O orçamento de erro é o que falta da meta até 100%: com 99,9%, 100 − 99,9 = 0,1% dos pedidos pode falhar. Enquanto há saldo, o time publica novidades; quando acaba, a prioridade passa a ser estabilidade.'
     ],
     situacaoIdeal: 'Na Black Friday, o pagamento fica lento só para parte dos clientes. O painel mostra o p99 subindo, o trace mostra que o tempo é gasto no serviço antifraude e o log do mesmo pedido mostra o erro de conexão. Em minutos se sabe onde agir.',
     pros: [
@@ -47,7 +47,7 @@
       metricas: [
         { nome: 'Disponibilidade e latência (SLI)', explicacao: 'Porcentagem de pedidos bons sobre o total. "Bom" combina responder sem erro e dentro do tempo combinado.' },
         { nome: 'Percentis p95 e p99', explicacao: 'O p99 é o tempo que 99% dos pedidos não ultrapassam. A média esconde a cauda lenta, que costuma atingir os clientes mais ativos.' },
-        { nome: 'Taxa de queima do orçamento', explicacao: 'Quantas vezes mais rápido que o permitido o orçamento está sendo gasto. Taxa 1 gasta tudo exatamente no fim do mês; taxa 10 gasta em 3 dias.' },
+        { nome: 'Taxa de queima do orçamento', explicacao: 'Quantas vezes mais rápido que o permitido o orçamento está sendo gasto. Com orçamento de 30 dias: taxa 1 gasta tudo em 30 dias; taxa 10, em 30 ÷ 10 = 3 dias.' },
         { nome: 'Tempo para detectar e para recuperar', explicacao: 'MTTD é o tempo até perceber o problema; MTTR, até resolver. Juntos, medem o quanto a observabilidade ajuda no incidente.' }
       ],
       modosDeFalha: [
@@ -58,13 +58,37 @@
       ],
       capacidade: {
         enunciado: 'Um serviço recebe 2.000 pedidos por segundo. Cada pedido gera um log de 1 KB e o SLO é 99,9% em 30 dias.',
-        passos: [
-          'Pedidos no mês: 2.000 × 86.400 × 30 = 5,18 bilhões.',
-          'Orçamento de erro: 0,1% de 5,18 bilhões = cerca de 5,2 milhões de pedidos.',
-          'Logs de tudo: 2.000 KB/s × 86.400 = cerca de 173 GB por dia.',
-          'Guardando 1% dos sucessos e 100% dos erros (supondo 0,5% de erro): cerca de 2,6 GB por dia.'
+        dados: [
+          { valor: '2.000 pedidos/s e 1 KB de log por pedido',
+            origem: 'Vêm do enunciado.' },
+          { valor: '86.400 segundos',
+            origem: 'É um dia inteiro: 24 horas × 60 minutos × 60 segundos. Dividir o total do dia por ele dá a média por segundo.' },
+          { valor: '30 dias',
+            origem: 'A janela do SLO, do enunciado.' },
+          { valor: 'SLO de 99,9%',
+            origem: 'A meta: 99,9% dos pedidos bons. O que falta para 100% (0,1% = 0,001) é o orçamento de erro.' },
+          { valor: '0,5% de erro e amostra de 1%',
+            origem: 'Premissas: supomos que 5 em cada 1.000 pedidos falham; guardamos todos esses e 1 de cada 100 dos que deram ' +
+              'certo.' }
         ],
-        resultado: 'A amostragem reduz os logs de 173 GB para perto de 3 GB por dia, sem perder erros.'
+        passos: [
+          { objetivo: 'Pedidos no mês',
+            conta: '2.000 × 86.400 × 30 = 5.184.000.000 pedidos',
+            porque: 'Por segundo × segundos do dia × dias: cerca de 5,18 bilhões.' },
+          { objetivo: 'Quantos podem falhar sem estourar o SLO',
+            conta: '5.184.000.000 × 0,001 = 5.184.000 pedidos',
+            porque: 'Cerca de 5,2 milhões: é o orçamento de erro.' },
+          { objetivo: 'Logs por dia guardando tudo',
+            conta: '2.000 × 86.400 = 172.800.000 KB',
+            porque: 'Cada pedido gera 1 KB; isso dá cerca de 173 GB por dia.' },
+          { objetivo: 'Parte dos logs que sobra com amostragem',
+            conta: '0,005 + 0,995 × 0,01 ≈ 0,015',
+            porque: 'Todos os erros (0,5%) mais 1% dos sucessos (99,5%).' },
+          { objetivo: 'Logs por dia com amostragem',
+            conta: '173 × 0,015 ≈ 2,6 GB',
+            porque: 'Só 1,5% do volume original.' }
+        ],
+        resultado: 'A amostragem reduz os logs de 173 GB para perto de 3 GB por dia, sem perder nenhum erro.'
       }
     },
     errosEntrevista: [

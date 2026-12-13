@@ -49,9 +49,9 @@
         { nome: 'Estabilidade estática', explicacao: 'O sistema deve continuar funcionando na falha sem precisar criar nada novo naquele momento: a folga já está ligada.' }
       ],
       metricas: [
-        { nome: 'Raio de explosão', explicacao: '1 ÷ número de células: com 20 células, uma falha atinge 5% dos usuários.' },
+        { nome: 'Raio de explosão', explicacao: '1 ÷ número de células, com os usuários divididos por igual: com 20 células, 1 ÷ 20 = 5% dos usuários.' },
         { nome: 'RPO e RTO', explicacao: 'RPO: quantos dados se pode perder (atraso da replicação entre regiões). RTO: quanto tempo leva para o tráfego migrar.' },
-        { nome: 'Latência entre regiões', explicacao: 'São Paulo a Virgínia leva cerca de 110 a 130 ms ida e volta; consistência forte global paga isso em cada escrita.' },
+        { nome: 'Latência entre regiões', explicacao: 'São Paulo a Virgínia são cerca de 7.500 km, e o sinal na fibra ainda faz um caminho mais longo: ida e volta leva por volta de 110 a 130 ms. Consistência forte global paga esse tempo em cada escrita.' },
         { nome: 'Folga de capacidade por região', explicacao: 'Quanto cada região aguenta além do normal para absorver o tráfego de uma região perdida.' },
         { nome: 'Usuários por célula', explicacao: 'Quanto cada célula atende. Perto do limite, é hora de criar outra, e não de aumentar a célula.' },
         { nome: 'Tempo para esvaziar uma região', explicacao: 'Quanto demora para tirar o tráfego de uma região com problema. Precisa ser ensaiado.' }
@@ -63,14 +63,32 @@
         { falha: 'Escritas conflitantes em duas regiões corrompem o dado.', mitigacao: 'Região dona por registro, CRDTs ou banco com consenso global (Spanner).' }
       ],
       capacidade: {
-        enunciado: 'Um serviço de mensagens tem 40 milhões de usuários, pico de 400.000 req/s, e cada célula aguenta 25.000 req/s com folga. Ele roda em 2 regiões ativas.',
-        passos: [
-          'Células para o pico: 400.000 ÷ 25.000 = 16 células, cerca de 2,5 milhões de usuários cada.',
-          'Raio de explosão: uma célula caída atinge 1 ÷ 16 ≈ 6% dos usuários.',
-          'Para sobreviver à perda de uma região, cada região precisa aguentar o pico inteiro: 16 células por região, 32 no total.',
-          'Isso dobra o custo: é o preço pago pela sobrevivência regional.'
+        enunciado: 'Um serviço de mensagens tem 40 milhões de usuários, pico de 400.000 req/s, e cada célula aguenta 25.000 req/s ' +
+          'com folga. Ele roda em 2 regiões ativas.',
+        dados: [
+          { valor: '40 milhões de usuários e 400.000 req/s',
+            origem: 'Vêm do enunciado.' },
+          { valor: '25.000 req/s por célula',
+            origem: 'Do enunciado, já com folga.' },
+          { valor: '2 regiões ativas',
+            origem: 'Do enunciado: as duas atendem ao mesmo tempo.' }
         ],
-        resultado: '32 células em 2 regiões: falha de célula atinge cerca de 6%, falha de região atinge ninguém depois do failover, ao custo de infraestrutura em dobro.'
+        passos: [
+          { objetivo: 'Células para o pico',
+            conta: '400.000 ÷ 25.000 = 16 células',
+            porque: 'Cada célula aguenta 25.000.' },
+          { objetivo: 'Usuários em cada célula',
+            conta: '40.000.000 ÷ 16 = 2.500.000 usuários',
+            porque: 'Dividindo os usuários por igual.' },
+          { objetivo: 'Parte dos usuários atingida se uma célula cair',
+            conta: '1 ÷ 16 ≈ 0,063',
+            porque: 'Cerca de 6%. É o "raio de explosão".' },
+          { objetivo: 'Células no total para sobreviver à perda de uma região',
+            conta: '16 × 2 = 32 células',
+            porque: 'Se uma região cai, a outra recebe tudo, então cada região precisa das 16.' }
+        ],
+        resultado: '32 células em 2 regiões: a falha de uma célula atinge cerca de 6%, e a de uma região não atinge ninguém ' +
+          'depois da troca, ao custo do dobro de infraestrutura.'
       }
     },
     errosEntrevista: [

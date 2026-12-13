@@ -63,14 +63,34 @@
         { falha: 'Evento processado duas vezes duplica o saldo da projeção.', mitigacao: 'Projeções idempotentes, guardando a posição (offset) já aplicada.' }
       ],
       capacidade: {
-        enunciado: 'Uma rede tem 200 milhões de posts por dia e média de 200 seguidores por autor. Uma celebridade tem 50 milhões de seguidores.',
-        passos: [
-          'Posts por segundo: 200.000.000 ÷ 86.400 ≈ 2.300 posts/s.',
-          'Escritas de fan-out: 2.300 × 200 ≈ 460.000 escritas/s nas timelines.',
-          'Um post da celebridade sozinho geraria 50.000.000 escritas, o equivalente a cerca de 110 segundos de todo o fan-out normal.',
-          'Com o híbrido, o post dela é gravado uma vez e mesclado na leitura: 1 escrita em vez de 50 milhões.'
+        enunciado: 'Uma rede tem 200 milhões de posts por dia e média de 200 seguidores por autor. Uma celebridade tem 50 milhões ' +
+          'de seguidores.',
+        dados: [
+          { valor: '200 milhões de posts por dia',
+            origem: 'Vem do enunciado.' },
+          { valor: '86.400 segundos',
+            origem: 'É um dia inteiro: 24 horas × 60 minutos × 60 segundos. Dividir o total do dia por ele dá a média por segundo.' },
+          { valor: '200 seguidores por autor',
+            origem: 'Média dada no enunciado.' },
+          { valor: '50 milhões de seguidores',
+            origem: 'Da celebridade, no enunciado.' }
         ],
-        resultado: 'Fan-out on write para a maioria e on read para contas gigantes mantém a escrita em cerca de 460 mil/s sem picos impossíveis.'
+        passos: [
+          { objetivo: 'Posts por segundo',
+            conta: '200.000.000 ÷ 86.400 ≈ 2.300 posts/s',
+            porque: 'Total do dia dividido pelos segundos do dia.' },
+          { objetivo: 'Escritas por segundo nas timelines (fan-out)',
+            conta: '2.300 × 200 = 460.000 escritas/s',
+            porque: 'Fan-out é copiar o post para cada seguidor: cada post vira 200 escritas.' },
+          { objetivo: 'Quanto vale um único post da celebridade',
+            conta: '50.000.000 ÷ 460.000 ≈ 109 segundos',
+            porque: 'Um post dela gera tanto trabalho quanto quase 2 minutos da rede inteira.' },
+          { objetivo: 'Escritas por post dela no modelo híbrido',
+            conta: '1 × 1 = 1 escrita',
+            porque: 'O post é gravado uma vez e juntado à timeline só quando alguém lê.' }
+        ],
+        resultado: 'Fan-out na escrita para a maioria e na leitura para contas gigantes mantém a escrita perto de 460 mil por ' +
+          'segundo, sem picos impossíveis.'
       }
     },
     errosEntrevista: [

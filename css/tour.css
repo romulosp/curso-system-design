@@ -1,0 +1,15 @@
+/* Tour guiado: cartão no canto, item contornado e botão "Fazer o tour". */
+.controle-tema { flex-wrap: wrap; }
+.link-tour { padding: .4rem .65rem; border: 1px solid var(--cor-borda); border-radius: .55rem; text-decoration: none; color: var(--cor-texto); white-space: nowrap; }
+.tour-cartao { position: fixed; right: 1rem; bottom: 1rem; z-index: 30; box-sizing: border-box; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; padding: 1rem 1.15rem; border: 2px solid var(--cor-destaque); border-radius: .8rem; background: var(--cor-superficie); color: var(--cor-texto); box-shadow: 0 .6rem 2rem rgb(0 0 0 / .35); }
+.tour-cartao h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.tour-cartao p { margin: 0 0 .8rem; }
+.tour-cartao .tour-contador { margin: 0 0 .25rem; font-size: .8rem; color: var(--cor-texto-suave); }
+.tour-acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tour-acoes .botao { margin: 0; text-decoration: none; }
+.tour-alvo { outline: 3px solid var(--cor-destaque); outline-offset: 4px; border-radius: .4rem; scroll-margin-top: 1rem; }
+/* Espaço para rolar o item destacado acima do cartão. */
+.tour-aberto { padding-bottom: 18rem; }
+.tour-aberto .aviso-nuvem { bottom: auto; top: 1rem; }
+@media (max-width: 30rem) { .tour-cartao { right: .5rem; left: .5rem; bottom: .5rem; width: auto; max-height: 55vh; } }
+@media print { .tour-cartao, .link-tour { display: none; } .tour-alvo { outline: none; } }

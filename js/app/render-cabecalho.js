@@ -54,7 +54,9 @@
     dom.clear(container);
     container.appendChild(dom.el('a', { class: 'marca', href: 'index.html' }, 'System Design · do zero ao expert', doc));
     container.appendChild(menu(itens, doc));
-    container.appendChild(seletorTema(tema, doc));
+    var controles = seletorTema(tema, doc);
+    controles.appendChild(dom.el('a', { class: 'link-tour', href: 'index.html?tour=1' }, 'Fazer o tour', doc));
+    container.appendChild(controles);
     rodape(doc);
     return container;
   }

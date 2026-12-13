@@ -18,7 +18,7 @@ Curso interativo em português, do zero absoluto a sistemas com IA. Desenvolvido
 - **Simulador, laboratórios e desafios** para experimentar padrões e comparar resultados.
 - **Progresso** com XP, conquistas, exportação e importação de backup e certificado.
 
-O tema selecionado e o progresso são guardados no navegador. Use **Progresso → Exportar progresso** para guardar uma cópia em JSON.
+O tema selecionado e o progresso são guardados no navegador. Na versão publicada, **Progresso → Entrar com Google** (opcional) guarda o progresso numa pasta oculta do seu Google Drive para continuar em outro computador; veja [Privacidade](privacidade.html). Use **Progresso → Exportar progresso** para guardar uma cópia em JSON.
 
 A página [Novidades](novidades.html) reúne as mudanças de versão.
 

@@ -12,6 +12,8 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.8.0', data: '2026-12-13', itens: [
+      'Sincronização opcional do progresso com a conta Google, pela página Progresso, e página de privacidade.'] },
     { versao: '1.7.0', data: '2026-12-13', itens: [
       'Nível 8, sistemas com IA: Servir modelos de linguagem; Busca com contexto (RAG).'] },
     { versao: '1.6.0', data: '2026-12-13', itens: [

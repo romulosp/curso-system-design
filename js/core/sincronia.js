@@ -84,6 +84,7 @@
     var memoriaMeta = {};
     var recebidos = {};
     var ultimo = 0;
+    var observadores = [];
 
     function lerMeta() {
       try {
@@ -107,6 +108,16 @@
     function marcar(chave) {
       var m = lerMeta();
       m[chave] = agora();
+      gravarMeta(m);
+      observadores.forEach(function (fn) { fn(chave); });
+    }
+
+    /* Para a sincronização com a nuvem (SD.nuvem): ouvir gravações, ler e ajustar carimbos. */
+    function observar(fn) { observadores.push(fn); }
+    function carimbos() { return Object.assign({}, lerMeta()); }
+    function carimbar(chave, t) {
+      var m = lerMeta();
+      m[chave] = t;
       gravarMeta(m);
     }
 
@@ -178,7 +189,7 @@
     }
 
     return {
-      receber: receber, marcar: marcar, capturar: capturar, ligarLinks: ligarLinks,
+      receber: receber, marcar: marcar, observar: observar, carimbos: carimbos, carimbar: carimbar, capturar: capturar, ligarLinks: ligarLinks,
       /* Valor recebido nesta página (texto JSON), para quem não consegue ler o armazenamento. */
       valor: function (chave) { return Object.prototype.hasOwnProperty.call(recebidos, chave) ? recebidos[chave] : undefined; },
       recebidos: function () { var c = {}; Object.keys(recebidos).forEach(function (k) { c[k] = recebidos[k]; }); return c; }

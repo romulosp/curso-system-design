@@ -39,7 +39,7 @@
   function rodape(doc) {
     if (!doc.body || !versao || doc.getElementById('rodape')) { return null; }
     var no = dom.el('footer', { id: 'rodape', class: 'rodape' }, [
-      dom.el('p', {}, [versao.CREDITO + ' · ', dom.el('a', { href: 'novidades.html' }, 'Versão ' + versao.NUMERO, doc)], doc),
+      dom.el('p', {}, [versao.CREDITO + ' · ', dom.el('a', { href: 'novidades.html' }, 'Versão ' + versao.NUMERO, doc), ' · ', dom.el('a', { href: 'privacidade.html' }, 'Privacidade', doc)], doc),
       dom.el('p', {}, 'Ajude a manter este projeto vivo.', doc),
       dom.el('p', {}, 'Contribua via Pix:', doc),
       dom.el('p', {}, dom.el('strong', {}, '035.395.061.01', doc), doc),

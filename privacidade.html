@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacidade · System Design do zero ao expert</title>
+  <script src="js/core/namespace.js"></script>
+  <script src="js/core/sincronia.js"></script>
+  <script src="js/core/tema.js"></script>
+  <link rel="icon" type="image/png" href="icone.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/temas.css">
+  <link rel="stylesheet" href="css/prototipos.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header id="cabecalho" class="cabecalho"></header>
+  <main id="conteudo" class="conteudo leitura" tabindex="-1">
+    <h1>Privacidade</h1>
+    <p>O curso de System Design não tem servidor próprio, não usa publicidade e não mede visitas.</p>
+    <h2>Sem login</h2>
+    <p>O progresso, o tema escolhido e o nome do certificado ficam só neste navegador.</p>
+    <h2>Com login do Google (opcional)</h2>
+    <p>Ao entrar, o navegador fala direto com o Google. O curso pede uma única permissão: criar e ler o arquivo dele na pasta oculta de aplicativos do seu Google Drive. Ele não enxerga seus outros arquivos.</p>
+    <p>O arquivo <code>progresso.json</code> guarda notas das avaliações, XP, desafios, caderno de erros, panoramas, tema e o nome digitado para o certificado.</p>
+    <p>Neste navegador ficam também o identificador e o nome da conta conectada, a data da última sincronização e uma cópia do progresso de antes do primeiro login. O acesso ao Google vale cerca de uma hora e some ao fechar a aba.</p>
+    <p>O autor do curso não recebe nem consegue ler nenhum desses dados. Eles não são vendidos nem compartilhados.</p>
+    <h2>Como apagar</h2>
+    <p>Na página <a href="progresso.html">Progresso</a>, use <strong>Apagar da nuvem</strong> para remover o arquivo e <strong>Desconectar e apagar deste navegador</strong> para limpar este computador. Para retirar a permissão do curso, abra as conexões de terceiros nas configurações de segurança da sua Conta Google.</p>
+    <p>Dúvidas: use o e-mail de suporte mostrado na tela de login do Google.</p>
+  </main>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/dom.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/versao.js"></script>
+  <script src="js/app/navegacao.js"></script>
+  <script src="js/app/render-cabecalho.js"></script>
+  <script src="js/progresso/backup.js"></script>
+  <script src="js/nuvem/config.js"></script>
+  <script src="js/nuvem/mesclar.js"></script>
+  <script src="js/nuvem/drive.js"></script>
+  <script src="js/nuvem/conta.js"></script>
+  <script src="js/nuvem/sincronizar.js"></script>
+  <script src="js/nuvem/auto.js"></script>
+  <script src="js/app/pagina-simples.js"></script>
+</body>
+</html>

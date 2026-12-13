@@ -12,6 +12,8 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.13.1', data: '2026-12-13', itens: [
+      'O enunciado das questões (e o título dos cartões de laboratórios, desafios e simulador) voltou para dentro do cartão.'] },
     { versao: '1.13.0', data: '2026-12-13', itens: [
       'Cada conteúdo ganhou a seção "Casos na prática", com 3 animações de situações diferentes (51 no total).'] },
     { versao: '1.12.0', data: '2026-12-13', itens: [

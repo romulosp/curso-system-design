@@ -12,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var CLIENT_ID = '';
+  var CLIENT_ID = '715688086076-hr2j3ua3tb92ouq804fb8ohmnjm4ppbp.apps.googleusercontent.com';
   var ENDERECOS = ['romulosp.github.io', 'localhost', '127.0.0.1'];
   var ESCOPO = 'https://www.googleapis.com/auth/drive.appdata';
   var BIBLIOTECA = 'https://accounts.google.com/gsi/client';

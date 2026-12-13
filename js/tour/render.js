@@ -1,4 +1,4 @@
-/* SD.tour.render: cartão do tour, destaque do item e bloqueio do resto da página no tour obrigatório. */
+/* SD.tour.render: cartão do tour, destaque do item e bloqueio do resto da página no primeiro acesso. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('../core/dom.js'));

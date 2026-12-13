@@ -1,0 +1,35 @@
+/* Animações explicativas: só variáveis de cor de base.css, para ficarem legíveis em qualquer tema. */
+.animacao { margin: 1rem 0; padding: 1rem; border: 1px solid var(--cor-borda); border-radius: 12px; background: var(--cor-superficie); }
+.animacao figcaption { font-weight: 700; margin-bottom: 0.5rem; }
+.anim-palco { position: relative; height: 18rem; overflow: hidden; }
+.anim-no, .anim-pacote { position: absolute; transform: translate(-50%, -50%); }
+.anim-no { width: 8.5rem; max-width: 26%; padding: 0.5rem; text-align: center; font-size: 0.85rem; border: 2px solid var(--cor-borda);
+  border-radius: 8px; background: var(--cor-fundo); color: var(--cor-texto); }
+.anim-no.ativo { border-color: var(--cor-destaque); border-width: 4px; }
+.anim-no.caido { border-style: dashed; text-decoration: line-through; opacity: 0.75; }
+.anim-no.oculto { visibility: hidden; }
+.anim-pacote { width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--cor-destaque); border: 2px solid var(--cor-texto);
+  margin-top: -1.9rem; z-index: 1; transition: left 0.9s linear, top 0.9s linear; }
+.anim-legenda { min-height: 3em; }
+.anim-controles { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+@media print { .anim-palco, .anim-controles, .anim-legenda, .anim-bloco { display: none; } }
+.anim-bloco { margin: 0.5rem 0 1rem; }
+.anim-bloco > summary { cursor: pointer; color: var(--cor-destaque); font-weight: 600; }
+.anim-palco-grafico { height: 16rem; }
+.anim-barras { display: flex; gap: 0.75rem; align-items: flex-end; height: 100%; padding-top: 1.5rem; }
+.anim-coluna { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.anim-barra { width: 70%; background: var(--cor-borda); border: 2px solid var(--cor-texto-suave); border-radius: 4px 4px 0 0; transition: height 0.8s ease; }
+.anim-coluna.destaque .anim-barra { background: var(--cor-destaque); border-color: var(--cor-texto); }
+.anim-coluna.alerta .anim-barra { background: var(--cor-acao); border-style: dashed; border-color: var(--cor-texto); }
+.anim-valor { font-weight: 700; font-size: 0.85rem; }
+.anim-rotulo { font-size: 0.8rem; text-align: center; overflow-wrap: anywhere; }
+.anim-palco-texto { height: auto; min-height: 10rem; overflow: visible; }
+.anim-conta { margin: 0; }
+.anim-linha { padding: 0.25rem; transition: opacity 0.4s; }
+.anim-linha.oculto { visibility: hidden; }
+.anim-linha.atual { font-weight: 700; border-left: 4px solid var(--cor-destaque); padding-left: 0.5rem; }
+.anim-status { font-weight: 700; }
+.anim-cartao { border: 2px solid var(--cor-borda); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; background: var(--cor-fundo); }
+.anim-cartao.caido { border-style: dashed; border-color: var(--cor-acao); }
+.anim-cartao.ativo { border-color: var(--cor-destaque); border-width: 4px; }
+.anim-cartao.oculto { visibility: hidden; }

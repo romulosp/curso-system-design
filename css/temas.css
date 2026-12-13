@@ -1,0 +1,192 @@
+/* Tratamentos visuais e layouts compartilhados pelos temas. */
+:root {
+  --raio-painel: 1.15rem;
+  --sombra-painel: 0 14px 40px #353f7513;
+  --motivo: radial-gradient(ellipse at 88% 4%, #9f9dfb32, transparent 53%);
+  --grade-hero: #6959c728;
+  --fonte-tecnica: ui-monospace, Consolas, monospace;
+}
+
+[data-tema="escuro"] {
+  --sombra-painel: 0 14px 38px #02050f60;
+  --motivo: radial-gradient(ellipse at 85% 1%, #28205770, transparent 49%);
+  --grade-hero: #5ac9fc32;
+}
+
+[data-tema="vidro"] {
+  --raio-painel: 1.65rem;
+  --sombra-painel: 0 20px 60px #08081852, inset 0 1px #d9ecff30;
+  --motivo: radial-gradient(ellipse at 90% 12%, #5436907a, transparent 48%), radial-gradient(ellipse at 8% 44%, #16557980, transparent 52%);
+  --grade-hero: #a5b9f747;
+}
+
+[data-tema="blueprint"] {
+  --raio-painel: 0.2rem;
+  --sombra-painel: 0 0 0 3px #6ae7d50e;
+  --motivo: linear-gradient(#59d4dc13 1px, transparent 1px) 0 0 / 28px 28px,
+            linear-gradient(90deg, #59d4dc13 1px, transparent 1px) 0 0 / 28px 28px;
+  --grade-hero: #76ffe367;
+}
+
+html { background-color: var(--cor-fundo); }
+body { min-height: 100vh; background: var(--motivo), var(--cor-fundo); overflow-wrap: anywhere; }
+.conteudo { max-width: 78rem; padding-inline: clamp(1rem, 3vw, 2.25rem); }
+.conteudo h1 { font-size: clamp(2rem, 5.7vw, 4rem); letter-spacing: -0.055em; line-height: 1.08; }
+.conteudo h2 { letter-spacing: -0.025em; }
+.introducao { max-width: 61ch; }
+.cabecalho { padding: .85rem clamp(1rem, 3vw, 2.25rem); column-gap: clamp(.75rem, 2vw, 1.75rem); }
+.marca { display: inline-flex; gap: .65rem; align-items: center; letter-spacing: -.025em; }
+.marca::before {
+  content: ""; width: 1.6rem; height: 1.6rem; flex: none; border: 1px solid var(--cor-destaque);
+  border-radius: .45rem; color: var(--cor-destaque);
+  background: radial-gradient(circle at 26% 26%, currentColor 10%, transparent 12%),
+              radial-gradient(circle at 74% 74%, currentColor 10%, transparent 12%),
+              linear-gradient(45deg, transparent 46%, currentColor 47% 53%, transparent 54%);
+}
+.menu { gap: .15rem .25rem; }
+.menu a { padding: .4rem .65rem; border-radius: .55rem; text-decoration: none; color: var(--cor-texto-suave); }
+.menu a:hover, .menu a[aria-current="page"] { background: var(--cor-selo-fundo); color: var(--cor-selo-texto); }
+.menu a[aria-current="page"] { box-shadow: inset 0 -2px var(--cor-destaque); }
+.controle-tema { display: flex; align-items: center; gap: .5rem; max-width: 100%; }
+.controle-tema label { font-weight: 650; }
+.controle-tema select, #campo-nome, .controle input, .controle select, .grupo select, .grupo input {
+  min-width: 0; max-width: 100%; padding: .45rem .6rem; font: inherit; border: 1px solid var(--cor-borda);
+  border-radius: .5rem; background: var(--cor-superficie); color: var(--cor-texto);
+}
+.controle-tema select { cursor: pointer; }
+input, select, progress { accent-color: var(--cor-destaque); }
+.botao { display: inline-block; font-weight: 650; text-decoration: none; }
+.botao[type="submit"], #btn-rodar, #btn-executar, #btn-nome, .cartao-lab .botao, .cartao-desafio .botao, .estado-liberada .botao {
+  background: linear-gradient(115deg, var(--cor-acao), var(--cor-acao-final)); color: var(--cor-acao-texto); border-color: transparent;
+}
+.botao:hover { text-decoration: underline; text-underline-offset: .15em; }
+
+.abertura-trilha {
+  position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.5rem, 4vw, 3.6rem);
+  border-radius: var(--raio-painel); border: 1px solid var(--cor-borda); background: var(--cor-superficie);
+  box-shadow: var(--sombra-painel);
+}
+.abertura-trilha::after {
+  content: ""; position: absolute; inset: 0 0 0 53%; z-index: -1;
+  background: radial-gradient(circle at 70% 42%, var(--cor-destaque) 0 4px, transparent 5px),
+              radial-gradient(circle at 46% 65%, var(--cor-destaque) 0 4px, transparent 5px),
+              repeating-radial-gradient(ellipse at 70% 42%, transparent 0 22px, var(--grade-hero) 23px 24px, transparent 25px 42px);
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+.abertura-trilha p { margin-bottom: 0; }
+.trilha { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.trilha > li { position: relative; min-width: 0; }
+.cartao-nivel article, .cartao-lab, .cartao-desafio, .etapa, .questao, .grupo, .sumario, .bloco-progresso,
+.controles-lab, .pergunta-lab, .padroes-desafio, .panorama, .guia-prova, .resultado-desafio, .resultado-lab:not(:empty) {
+  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-painel);
+  box-shadow: var(--sombra-painel); min-width: 0;
+}
+.cartao-nivel article { border-top: 3px solid var(--cor-borda); padding: 1.2rem; }
+.cartao-nivel:is(.estado-liberado, .estado-concluido) article { border-top-color: var(--cor-destaque); }
+.nivel-numero { color: var(--cor-destaque); font-family: var(--fonte-tecnica); margin-bottom: .55rem; }
+.nivel-motivo { margin: .55rem 0 0; color: var(--cor-texto-suave); font-size: .9rem; }
+.cartao-nivel .link-nivel { margin: .45rem 0 0 .35rem; text-underline-offset: .18em; }
+.lista-labs, .lista-desafios, .painel-config, .painel-resultado { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.estado-lab { color: var(--cor-texto-suave); font-weight: 650; }
+.etapas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.alternativa label { cursor: pointer; }
+.questao { scroll-margin-top: 1rem; }
+.questao legend { max-width: 100%; }
+.guia-prova { padding: 1rem; }
+.guia-prova p { margin: 0 0 .65rem; font-weight: 650; }
+.guia-prova ol { display: flex; flex-wrap: wrap; gap: .38rem; margin: 0; padding: 0; list-style: none; }
+.guia-prova a { display: grid; place-items: center; min-width: 2rem; min-height: 2rem; border: 1px solid var(--cor-borda); border-radius: .35rem; }
+.guia-prova a.respondida { background: var(--cor-selo-fundo); color: var(--cor-selo-texto); border-color: var(--cor-destaque); font-weight: 700; }
+.resultado-desafio, .resultado-lab:not(:empty) { padding: 1rem; }
+.resultado-desafio:empty { min-height: 4rem; background: transparent; box-shadow: none; border-style: dashed; }
+#progresso > .bloco-progresso { margin: 0; }
+#progresso { display: grid; gap: 1.25rem; }
+#progresso h1, #sec-xp { margin-top: 0; }
+.bloco-progresso:has(#sec-xp) { border-top: 3px solid var(--cor-destaque); }
+.xp-total { color: var(--cor-destaque); font-size: clamp(1.8rem, 4vw, 2.8rem); margin: .3rem 0; }
+.niveis-progresso li, .conquistas li { padding-block: .3rem; }
+#campo-nome { margin: .5rem .5rem .5rem 0; }
+#arquivo-backup { max-width: 100%; }
+.panorama-salvo > summary { padding: .65rem; border: 1px solid var(--cor-borda); border-radius: .55rem; background: var(--cor-superficie); }
+.graficos canvas { background: var(--cor-superficie); min-width: 0; }
+.tabela-panorama, .tabela, .tabela-desafio { overflow-wrap: anywhere; }
+
+[data-tema="vidro"] :is(.abertura-trilha, .cartao-nivel article, .cartao-lab, .cartao-desafio, .bloco-progresso, .guia-prova) {
+  background: color-mix(in srgb, var(--cor-superficie) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+[data-tema="vidro"] .conteudo h1 {
+  color: var(--cor-texto);
+  background: linear-gradient(100deg, #c0f7ff, #f2ceff 73%);
+  background-clip: text; -webkit-text-fill-color: transparent;
+}
+[data-tema="blueprint"] :is(h1, .nivel-numero, .numeros, .xp-total) { font-family: var(--fonte-tecnica); }
+[data-tema="blueprint"] .menu a[aria-current="page"] { border-inline: 2px solid var(--cor-destaque); border-radius: 0; }
+[data-tema="blueprint"] .abertura-trilha::after {
+  background: repeating-linear-gradient(90deg, var(--grade-hero) 0 1px, transparent 1px 26px),
+              repeating-linear-gradient(0deg, var(--grade-hero) 0 1px, transparent 1px 26px),
+              radial-gradient(circle at 59% 50%, var(--cor-destaque) 0 9px, transparent 10px);
+}
+[data-tema="blueprint"] .cartao-nivel article { border-inline-start: 3px solid var(--cor-destaque); }
+
+[data-tema="futurista"] {
+  --raio-painel: .9rem;
+  --sombra-painel: 0 0 0 1px #5ef2ff26, 0 0 26px #b14bff38, inset 0 0 24px #5ef2ff0d;
+  --motivo: radial-gradient(ellipse at 50% -10%, #ff4fd03a, transparent 55%),
+            radial-gradient(ellipse at 100% 60%, #2bd9ff24, transparent 50%),
+            linear-gradient(#8a5cff14 1px, transparent 1px) 0 0 / 100% 42px,
+            linear-gradient(90deg, #8a5cff14 1px, transparent 1px) 0 0 / 42px 100%;
+  --grade-hero: #ff6ad566;
+}
+[data-tema="futurista"] .conteudo h1 {
+  color: var(--cor-texto);
+  background: linear-gradient(95deg, #6ff3ff, #ff9be6 70%);
+  background-clip: text; -webkit-text-fill-color: transparent;
+}
+[data-tema="futurista"] :is(h2, .nivel-numero, .xp-total, .marca) { letter-spacing: .04em; }
+[data-tema="futurista"] :is(.nivel-numero, .numeros, .xp-total) { font-family: var(--fonte-tecnica); text-transform: uppercase; }
+[data-tema="futurista"] :is(.cartao-nivel article, .cartao-lab, .cartao-desafio, .bloco-progresso) { border-color: var(--cor-borda); }
+[data-tema="futurista"] .cartao-nivel article:hover { border-color: var(--cor-destaque); }
+[data-tema="futurista"] .menu a[aria-current="page"] { box-shadow: inset 0 -2px var(--cor-foco), 0 0 14px #ff6ad555; }
+[data-tema="futurista"] .abertura-trilha::after {
+  background: radial-gradient(circle at 68% 40%, #ff9be6 0 34px, #ff6ad54d 35px 52px, transparent 70px),
+              repeating-linear-gradient(0deg, transparent 0 17px, var(--grade-hero) 18px 19px),
+              repeating-conic-gradient(from 0deg at 68% 40%, transparent 0 8deg, #5ef2ff2e 8deg 8.6deg, transparent 8.6deg 12deg);
+}
+
+@media screen and (min-width: 46rem) {
+  #progresso, .lista-desafios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #progresso > h1, #panoramas, .bloco-progresso:has(#sec-xp) { grid-column: 1 / -1; }
+  .execucao-desafio, .execucao-lab, .execucao-prova { display: grid; gap: 1.2rem; align-items: start; }
+  .execucao-desafio, .execucao-lab { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .execucao-prova { grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr); }
+  .guia-prova { position: sticky; top: 1rem; }
+}
+@media screen and (min-width: 63rem) {
+  .trilha { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-tema="vidro"] .trilha { grid-template-columns: 1.35fr 1fr 1fr; }
+  [data-tema="vidro"] .cartao-nivel:first-child article { padding: 1.7rem; }
+  .cartao-nivel:not(:nth-child(3n))::after {
+    content: ""; position: absolute; top: 2.35rem; left: 100%; width: 1rem; border-top: 2px dotted var(--cor-destaque);
+  }
+  [data-tema="blueprint"] .cartao-nivel::after { border-top-style: solid; }
+  .leitura { max-width: 75rem; }
+  .corpo-leitura { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); gap: 2rem; align-items: start; }
+  .corpo-leitura .sumario { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+  .corpo-leitura .item-conteudo:first-child { margin-top: 0; }
+}
+@media (max-width: 40rem) {
+  .cabecalho { align-items: flex-start; }
+  .cabecalho nav { flex-basis: 100%; }
+  .abertura-trilha::after { opacity: .4; }
+  .certificado { padding: 1.5rem 1rem; }
+  .tabela th, .tabela td, .tabela-panorama th, .tabela-panorama td { padding: .3rem; }
+}
+@media (forced-colors: active) {
+  [data-tema="vidro"] .conteudo h1, [data-tema="futurista"] .conteudo h1 { background: none; -webkit-text-fill-color: CanvasText; }
+}
+@media print {
+  html, body { color-scheme: light; color: #111; background: #fff; }
+  .certificado { background: #fff; color: #111; border-color: #111; }
+  [data-tema="vidro"] .certificado h1, [data-tema="futurista"] .certificado h1 { background: none; color: #111; -webkit-text-fill-color: #111; }
+}

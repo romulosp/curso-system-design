@@ -1,0 +1,37 @@
+/* SD.core.versao: número da versão, autoria e o que mudou. Único lugar do número; o CHANGELOG.md repete a lista e um
+ * teste compara os dois. MAIOR muda progresso salvo ou aprovação; MENOR traz conteúdo ou função; CORREÇÃO ajusta. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) { module.exports = api; }
+  else {
+    root.SD = root.SD || {};
+    root.SD.core = root.SD.core || {};
+    root.SD.core.versao = api;
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var NOVIDADES = [
+    { versao: '1.7.0', data: '2026-12-13', itens: [
+      'Nível 8, sistemas com IA: Servir modelos de linguagem; Busca com contexto (RAG).'] },
+    { versao: '1.6.0', data: '2026-12-13', itens: [
+      'Nível 7, dados em escala: Consistência e consenso; Busca e processamento de dados.'] },
+    { versao: '1.5.0', data: '2026-12-13', itens: [
+      'Microsserviços, circuit breaker, eventos e células aprofundados: novos algoritmos, métricas, estudo de caso e 5 questões cada.'] },
+    { versao: '1.4.0', data: '2026-12-13', itens: [
+      'Réplicas, rate limiting, filas e sharding aprofundados: novos algoritmos, métricas, estudo de caso e 5 questões cada.'] },
+    { versao: '1.3.0', data: '2026-12-13', itens: [
+      'Fundamentos, load balancer e cache aprofundados: novos algoritmos, métricas, estudo de caso e 5 questões cada.'] },
+    { versao: '1.2.0', data: '2026-12-13', itens: [
+      'Nível 6, operar em produção: Observabilidade e SLO; Segurança no design.'] },
+    { versao: '1.1.0', data: '2026-12-13', itens: [
+      'Número de versão e crédito do autor em todas as páginas.',
+      'Página "O que há de novo" e backup com a versão do curso.'] },
+    { versao: '1.0.0', data: '2026-12-12', itens: [
+      'Trilha do Nível 0 ao 5, laboratórios, simulador, desafios, avaliações e certificado.',
+      'Animações em cada bloco, retorno explicado ao errar, Caderno de erros e "Que padrão usar?".'] }
+  ];
+  var AUTOR = 'Rômulo Penha';
+
+  return { NUMERO: NOVIDADES[0].versao, AUTOR: AUTOR, CREDITO: 'Desenvolvido por: ' + AUTOR, NOVIDADES: NOVIDADES };
+});

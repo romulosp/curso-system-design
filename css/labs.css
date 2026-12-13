@@ -1,0 +1,32 @@
+/* Laboratórios (lab.html): painel, controles, resultado e pergunta. Variáveis de tema de base.css. */
+.lista-labs { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+.cartao-lab { padding: 1rem 1.2rem; border: 1px solid var(--cor-borda); border-radius: 0.6rem; background: var(--cor-superficie); }
+
+.cartao-lab h2 { margin: 0 0 0.4rem; }
+
+.cartao-lab .botao { display: inline-block; text-decoration: none; }
+
+.controles-lab, .pergunta-lab { border: 1px solid var(--cor-borda); border-radius: 0.6rem; padding: 0.75rem 1rem; margin: 1rem 0; background: var(--cor-superficie); }
+
+.controles-lab legend, .pergunta-lab legend { font-weight: 700; padding: 0 0.4rem; }
+
+.controle { display: grid; gap: 0.25rem; margin: 0.6rem 0; }
+
+.controle input, .controle select { font: inherit; padding: 0.3rem 0.5rem; max-width: 22rem; }
+
+.dica { font-size: 0.85rem; color: var(--cor-texto-suave); }
+
+.resultado-lab { margin: 1rem 0; overflow-x: auto; }
+
+.tabela-lab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+
+.tabela-lab th, .tabela-lab td { border: 1px solid var(--cor-borda); padding: 0.4rem 0.6rem; text-align: left; }
+
+.tabela-lab th { background: var(--cor-selo-fundo); color: var(--cor-selo-texto); }
+
+.resumo-lab, .feedback-lab { font-weight: 600; }
+
+.alternativa { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.4rem 0; }
+
+.alternativa input { margin-top: 0.35rem; }

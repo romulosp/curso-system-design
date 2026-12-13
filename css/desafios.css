@@ -1,0 +1,34 @@
+/* Desafios (desafio.html): painel, metas, escolha de padrões, resultado e comparação. Variáveis de tema de base.css. */
+.lista-desafios { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+.cartao-desafio { padding: 1rem 1.2rem; border: 1px solid var(--cor-borda); border-radius: 0.6rem; background: var(--cor-superficie); }
+
+.cartao-desafio h2 { margin: 0 0 0.4rem; }
+
+.cartao-desafio .botao { display: inline-block; text-decoration: none; }
+
+.melhor { font-weight: 600; }
+
+.padroes-desafio { border: 1px solid var(--cor-borda); border-radius: 0.6rem; padding: 0.75rem 1rem; margin: 1rem 0; background: var(--cor-superficie); }
+
+.padroes-desafio legend { font-weight: 700; padding: 0 0.4rem; }
+
+.padrao { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.4rem 0; }
+
+.padrao input { margin-top: 0.3rem; }
+
+.dica { font-size: 0.85rem; color: var(--cor-texto-suave); }
+
+.resultado-desafio { margin: 1rem 0; overflow-x: auto; }
+
+.veredito, .orcamento { font-weight: 700; padding: 0.4rem 0.6rem; border: 2px solid var(--cor-borda); border-radius: 0.4rem; }
+
+.tabela-desafio { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin: 1rem 0; }
+
+.tabela-desafio th, .tabela-desafio td { border: 1px solid var(--cor-borda); padding: 0.4rem 0.6rem; text-align: left; }
+
+.tabela-desafio th { background: var(--cor-selo-fundo); color: var(--cor-selo-texto); }
+
+.referencia { border: 1px solid var(--cor-borda); border-radius: 0.6rem; padding: 0.75rem 1rem; margin: 1rem 0; }
+
+.referencia summary { font-weight: 700; cursor: pointer; }

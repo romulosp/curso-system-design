@@ -1,0 +1,23 @@
+# Treinamento de System Design
+
+Curso interativo em português, do zero absoluto a sistemas com IA. Desenvolvido por: Rômulo Penha.
+
+**Ajude a manter este projeto vivo.** Se o curso te ajudou e você quiser apoiar sua continuidade, contribua com qualquer valor via Pix.
+
+**Chave Pix:** `035.395.061.01`
+
+## Como começar
+
+1. No GitHub, escolha **Code → Download ZIP** e extraia a pasta.
+2. Abra [index.html](index.html) com dois cliques. O curso roda no navegador, sem instalação ou servidor local.
+
+## O que você encontra
+
+- **Trilha de estudo** com nove níveis, conceitos de arquitetura e exemplos.
+- **Avaliações** para praticar e avançar na trilha.
+- **Simulador, laboratórios e desafios** para experimentar padrões e comparar resultados.
+- **Progresso** com XP, conquistas, exportação e importação de backup e certificado.
+
+O tema selecionado e o progresso são guardados no navegador. Use **Progresso → Exportar progresso** para guardar uma cópia em JSON.
+
+A página [Novidades](novidades.html) reúne as mudanças de versão.

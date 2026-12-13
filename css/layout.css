@@ -1,0 +1,44 @@
+/* Layout: cabeçalho, área principal e grade responsiva da trilha. */
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.cabecalho nav { flex: 1 1 auto; }
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conteudo {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.conteudo:focus { outline: none; }
+
+.trilha {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rodape { padding: 1.5rem 1rem 2rem; text-align: center; color: var(--cor-texto-suave); }
+
+.rodape a { color: var(--cor-destaque); }
+
+@media print { .rodape { display: none; } }

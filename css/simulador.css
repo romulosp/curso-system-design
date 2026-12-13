@@ -1,0 +1,34 @@
+/* Simulador (simulador.html): painel de configuração, números e gráficos. Variáveis de tema de base.css. */
+.painel-config { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+.grupo { border: 1px solid var(--cor-borda); border-radius: 0.6rem; padding: 0.75rem 1rem; background: var(--cor-superficie); }
+
+.grupo legend { font-weight: 700; padding: 0 0.4rem; }
+
+.grupo select, .grupo input[type="number"] { font: inherit; padding: 0.3rem 0.5rem; max-width: 100%; }
+
+.linha { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.4rem 0; }
+
+.padrao { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.35rem 0; }
+
+.padrao input { margin-top: 0.3rem; }
+
+.dica { display: block; font-size: 0.85rem; color: var(--cor-texto-suave); }
+
+.botao-velocidade[aria-pressed="true"] { outline: 3px solid var(--cor-destaque); font-weight: 700; }
+
+.aviso-sim { min-height: 1.4rem; font-weight: 600; }
+
+.painel-resultado { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+
+.numeros { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; margin: 0; }
+
+.numeros dt { color: var(--cor-texto-suave); }
+
+.numeros dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+.estado-erro { font-weight: 700; padding: 0.4rem 0.6rem; border: 2px solid var(--cor-borda); border-radius: 0.4rem; }
+
+.graficos { display: grid; gap: 0.75rem; }
+
+.graficos canvas { width: 100%; height: auto; border: 1px solid var(--cor-borda); border-radius: 0.4rem; background: #fff; }

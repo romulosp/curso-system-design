@@ -1,0 +1,96 @@
+/* Composição dos protótipos. Estados e ações continuam no DOM em ordem de leitura. */
+.conteudo { --brilho: color-mix(in srgb, var(--cor-destaque) 20%, transparent); }
+.abertura-trilha { padding: clamp(1.5rem, 4vw, 3rem); }
+.abertura-trilha::after {
+  background: radial-gradient(circle at 64% 44%, var(--cor-destaque) 0 4px, transparent 6px),
+    radial-gradient(circle at 31% 74%, var(--cor-destaque) 0 4px, transparent 6px),
+    linear-gradient(134deg, transparent 49.8%, var(--grade-hero) 50% 50.4%, transparent 50.6%),
+    repeating-linear-gradient(0deg, transparent 0 26px, var(--grade-hero) 27px 28px),
+    repeating-linear-gradient(90deg, transparent 0 26px, var(--grade-hero) 27px 28px);
+}
+.abertura-trilha h1 { max-width: 18ch; }
+.trilha { --espaco-trilha: 1.6rem; gap: var(--espaco-trilha); }
+.cartao-nivel { --acento-nivel: var(--cor-destaque); }
+.cartao-nivel[data-nivel="1"] { --acento-nivel: var(--grafico-azul); }
+.cartao-nivel[data-nivel="2"] { --acento-nivel: var(--grafico-violeta); }
+.cartao-nivel[data-nivel="3"] { --acento-nivel: var(--grafico-vermelho); }
+.cartao-nivel[data-nivel="4"] { --acento-nivel: var(--grafico-verde); }
+.cartao-nivel[data-nivel="5"] { --acento-nivel: var(--grafico-ambar); }
+.cartao-nivel article {
+  position: relative; padding: 1.15rem 1.3rem; border-top-color: var(--acento-nivel);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--acento-nivel) 9%, transparent), transparent 45%), var(--cor-superficie);
+}
+.cartao-nivel:is(.estado-liberado, .estado-concluido) article { border-top-color: var(--acento-nivel); }
+.nivel-numero { color: var(--acento-nivel); }
+.icone-arquitetura {
+  display: grid; place-items: center; width: 3rem; height: 3rem; margin: .65rem 0 .85rem;
+  color: var(--acento-nivel); border: 1px solid currentColor; border-radius: .8rem;
+  background: var(--cor-superficie); font: 700 1.4rem/1 var(--fonte-tecnica);
+}
+
+.guia-prova, .sumario { border-top: 3px solid var(--cor-destaque); }
+.alternativa { padding: .65rem .8rem; border-radius: .6rem; background: var(--cor-fundo); border: 1px solid var(--cor-borda); }
+.alternativa:has(:checked) { border-color: var(--cor-destaque); background: var(--cor-selo-fundo); }
+.alternativa label { flex: 1; }
+.cartao-lab, .cartao-desafio { display: flex; flex-direction: column; align-items: flex-start; padding: 1.35rem; }
+.cartao-lab :is(.estado-lab, .melhor), .cartao-desafio .melhor, .etapa-estado {
+  width: fit-content; border-radius: 999px; padding: .25rem .7rem;
+  background: var(--cor-selo-fundo); color: var(--cor-selo-texto);
+}
+.cartao-lab .botao, .cartao-desafio .botao { margin-top: auto; }
+.resultado-desafio h2 { font-size: clamp(1.5rem, 3.8vw, 2.5rem); }
+.resultado-desafio .orcamento { background: var(--cor-selo-fundo); color: var(--cor-selo-texto); }
+.metas { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; }
+.metas li { padding: .4rem .65rem; border: 1px solid var(--cor-borda); background: var(--cor-superficie); border-radius: .5rem; }
+.bloco-progresso:has(#sec-xp) {
+  padding: 1.4rem; background: radial-gradient(ellipse at 84% 15%, var(--brilho), transparent 63%), var(--cor-superficie);
+}
+.conquistas { display: grid; gap: .5rem; list-style: none; padding: 0; }
+.conquistas li { border: 1px solid var(--cor-borda); border-radius: .55rem; padding: .65rem; }
+.niveis-progresso { border-inline-start: 2px dotted var(--cor-destaque); margin-inline-start: .4rem; }
+
+[data-tema="vidro"] :is(.cartao-nivel article, .cartao-lab, .cartao-desafio, .questao, .bloco-progresso, .resultado-desafio) {
+  background-color: var(--cor-superficie);
+  background: linear-gradient(135deg, #a7dcf52b, transparent 50%), color-mix(in srgb, var(--cor-superficie) 87%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px #dcf5ff44, 0 16px 42px #07071c55;
+}
+[data-tema="vidro"] .icone-arquitetura { box-shadow: 0 0 22px var(--brilho); }
+[data-tema="blueprint"] .abertura-trilha::after { opacity: .85; }
+[data-tema="blueprint"] :is(.icone-arquitetura, .etapa-estado, .cartao-lab .estado-lab, .cartao-desafio .melhor, .metas li, .conquistas li) {
+  border-radius: .15rem;
+}
+[data-tema="blueprint"] :is(.etapa-estado, .metas, .melhor, .guia-prova, .cert-data) { font-family: var(--fonte-tecnica); }
+[data-tema="blueprint"] :is(.resultado-desafio, .painel-resultado, .panorama) {
+  background-image: linear-gradient(90deg, var(--cor-destaque) 2rem, transparent 2rem);
+  background-repeat: no-repeat; background-size: 100% 2px;
+}
+
+@media screen and (min-width: 63rem) {
+  [data-tema="vidro"] .trilha { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  [data-tema="vidro"] .cartao-nivel { grid-column: span 3; }
+  [data-tema="vidro"] .cartao-nivel:is(:first-child, :last-child) { grid-column: span 6; }
+  .cartao-nivel:not(:nth-child(3n))::after { width: var(--espaco-trilha); border-color: var(--acento-nivel); }
+  [data-tema="blueprint"] .trilha {
+    --espaco-trilha: 2.15rem; position: relative; grid-auto-rows: 1fr; isolation: isolate;
+  }
+  [data-tema="blueprint"] .trilha::before {
+    content: ""; position: absolute; inset: 50% -.6rem auto; border-top: 2px solid var(--cor-destaque); z-index: -1;
+  }
+  [data-tema="blueprint"] .cartao-nivel::after { border-color: var(--cor-destaque); }
+  [data-tema="blueprint"] .cartao-nivel:nth-child(3)::after,
+  [data-tema="blueprint"] .cartao-nivel:nth-child(4)::before {
+    content: ""; position: absolute; width: .6rem; border: 2px solid var(--cor-destaque);
+  }
+  [data-tema="blueprint"] .cartao-nivel:nth-child(3)::after {
+    inset: 2.35rem -.6rem calc(var(--espaco-trilha) / -2 - 2px) auto; border-width: 2px 2px 0 0; border-radius: 0 .5rem 0 0;
+  }
+  [data-tema="blueprint"] .cartao-nivel:nth-child(4)::before {
+    inset: calc(var(--espaco-trilha) / -2) auto calc(100% - 2.35rem - 2px) -.6rem;
+    border-width: 0 0 2px 2px; border-radius: 0 0 0 .5rem;
+  }
+}
+@media (max-width: 62.99rem) {
+  [data-tema="blueprint"] .trilha { grid-template-columns: 1fr; padding-inline-start: .85rem; border-inline-start: 2px solid var(--cor-destaque); }
+  [data-tema="blueprint"] .cartao-nivel::before { content: ""; position: absolute; inset: 2rem 100% auto auto; width: .85rem; border-top: 2px solid var(--cor-destaque); }
+}

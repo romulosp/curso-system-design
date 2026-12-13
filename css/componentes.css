@@ -1,0 +1,87 @@
+/* Componentes: marca, itens do menu, botão, selo "em breve", cartão de nível, link de pular. */
+.marca {
+  font-weight: 700;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.menu a,
+.menu-em-breve {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.25rem;
+}
+
+.menu a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
+
+.menu-em-breve { color: var(--cor-texto-suave); }
+
+.selo {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--cor-selo-fundo);
+  color: var(--cor-selo-texto);
+  font-size: 0.75rem;
+}
+
+.botao {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.5rem;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao:hover { border-color: var(--cor-destaque); }
+
+.introducao, .nivel-quando { color: var(--cor-texto-suave); }
+
+.cartao-nivel article {
+  height: 100%;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.75rem;
+  background: var(--cor-superficie);
+}
+
+.nivel-numero {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+}
+
+.nivel-padroes { padding-left: 1.1rem; }
+
+.nivel-estado {
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--cor-selo-fundo);
+  color: var(--cor-selo-texto);
+  font-size: 0.85rem;
+}
+
+.estado-concluido .nivel-estado { font-weight: 700; }
+
+.pular {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  z-index: 10;
+}
+
+.pular:focus { left: 0.5rem; }
+
+.aviso { padding: 0.75rem 1rem; border: 1px solid var(--cor-foco); border-radius: 0.5rem; }
+
+.link-nivel { display: inline-block; margin-top: 0.5rem; font-weight: 700; }

@@ -1,0 +1,142 @@
+/* Base: paletas dos cinco temas, tipografia, reset e foco visível.
+ * As cores de texto e fundo são conferidas por tests/estrutura/contraste.test.js (AA, 4,5:1). */
+:root,
+[data-tema="claro"] {
+  --cor-fundo: #f2f4fc;
+  --cor-superficie: #ffffff;
+  --cor-texto: #17203a;
+  --cor-texto-suave: #4a5470;
+  --cor-destaque: #4436af;
+  --cor-borda: #cdd4ec;
+  --cor-ok: #1b7a3d;
+  --cor-erro: #b3261e;
+  --cor-foco: #6944c9;
+  --cor-selo-fundo: #e9ebff;
+  --cor-selo-texto: #3d3688;
+  --cor-acao: #4136ad;
+  --cor-acao-final: #5733a4;
+  --cor-acao-texto: #ffffff;
+  --grafico-verde: #137742;
+  --grafico-ambar: #8c5100;
+  --grafico-vermelho: #bb273b;
+  --grafico-azul: #174ca2;
+  --grafico-violeta: #6036a5;
+  color-scheme: light;
+}
+
+[data-tema="escuro"] {
+  --cor-fundo: #080c16;
+  --cor-superficie: #0e1626;
+  --cor-texto: #edf4ff;
+  --cor-texto-suave: #b0bdd5;
+  --cor-destaque: #6ee7f7;
+  --cor-borda: #2b3b56;
+  --cor-ok: #7ee2a8;
+  --cor-erro: #ff9d97;
+  --cor-foco: #8ee9ff;
+  --cor-selo-fundo: #172941;
+  --cor-selo-texto: #bae6ff;
+  --cor-acao: #7ce8f7;
+  --cor-acao-final: #adabff;
+  --cor-acao-texto: #10192d;
+  --grafico-verde: #64e6ac;
+  --grafico-ambar: #ffd388;
+  --grafico-vermelho: #ff8b9d;
+  --grafico-azul: #85bcff;
+  --grafico-violeta: #c4aafe;
+  color-scheme: dark;
+}
+
+[data-tema="vidro"] {
+  --cor-fundo: #101123;
+  --cor-superficie: #1b2040;
+  --cor-texto: #faf6ff;
+  --cor-texto-suave: #cad0e8;
+  --cor-destaque: #a6f5ff;
+  --cor-borda: #58658b;
+  --cor-ok: #8ff0b8;
+  --cor-erro: #ffb0aa;
+  --cor-foco: #e1b3ff;
+  --cor-selo-fundo: #35305a;
+  --cor-selo-texto: #f0deff;
+  --cor-acao: #9debf5;
+  --cor-acao-final: #d5acff;
+  --cor-acao-texto: #201634;
+  --grafico-verde: #86ebc9;
+  --grafico-ambar: #f9d488;
+  --grafico-vermelho: #ff93bb;
+  --grafico-azul: #9dbdfd;
+  --grafico-violeta: #deb0ff;
+  color-scheme: dark;
+}
+
+[data-tema="blueprint"] {
+  --cor-fundo: #080e1a;
+  --cor-superficie: #101f2a;
+  --cor-texto: #e4f4f8;
+  --cor-texto-suave: #abc7d0;
+  --cor-destaque: #72edda;
+  --cor-borda: #36576a;
+  --cor-ok: #8ff0b8;
+  --cor-erro: #ffb0aa;
+  --cor-foco: #9efde4;
+  --cor-selo-fundo: #183a45;
+  --cor-selo-texto: #b8fbf0;
+  --cor-acao: #83efdd;
+  --cor-acao-final: #83efdd;
+  --cor-acao-texto: #09242a;
+  --grafico-verde: #78eab2;
+  --grafico-ambar: #ffd990;
+  --grafico-vermelho: #ff9a9f;
+  --grafico-azul: #8ad1ff;
+  --grafico-violeta: #c7b7ff;
+  color-scheme: dark;
+}
+
+[data-tema="futurista"] {
+  --cor-fundo: #07030f;
+  --cor-superficie: #150c28;
+  --cor-texto: #f5efff;
+  --cor-texto-suave: #c9b9ea;
+  --cor-destaque: #5ef2ff;
+  --cor-borda: #4a2f7a;
+  --cor-ok: #7dffb3;
+  --cor-erro: #ff9d97;
+  --cor-foco: #ff9be6;
+  --cor-selo-fundo: #2c1650;
+  --cor-selo-texto: #ffd1f4;
+  --cor-acao: #ff8fe0;
+  --cor-acao-final: #6ff3ff;
+  --cor-acao-texto: #17052a;
+  --grafico-verde: #6dffb4;
+  --grafico-ambar: #ffd76a;
+  --grafico-vermelho: #ff7a9c;
+  --grafico-azul: #7fc4ff;
+  --grafico-violeta: #d3a6ff;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.55;
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; }
+
+a { color: var(--cor-destaque); }
+
+:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,60 @@
+/* Avaliações (quiz.html): painel de etapas, questões, resultado. Só variáveis de tema de base.css. */
+.etapas { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+
+.etapa {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.6rem;
+  background: var(--cor-superficie);
+}
+
+.etapa h3 { margin: 0 0 0.25rem; }
+
+.etapa p { margin: 0.2rem 0; }
+
+.etapa-bloco3, .etapa-bloco6, .etapa-metade, .etapa-final { border-left: 6px solid var(--cor-destaque); }
+
+.etapa .botao { display: inline-block; margin-top: 0.4rem; text-decoration: none; }
+
+.questao {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.5rem;
+}
+
+.questao legend { padding: 0 0.4rem; font-weight: 700; }
+
+.alternativa { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.4rem 0; }
+
+.alternativa input { margin-top: 0.35rem; }
+
+.aviso-prova { min-height: 1.4rem; font-weight: 700; }
+
+.situacao { font-weight: 700; }
+
+.erros { padding-left: 1.2rem; }
+
+.erro { margin-bottom: 1rem; }
+
+.erro-enunciado { font-weight: 700; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1.5rem 0 3rem; }
+
+.acoes .botao { text-decoration: none; }
+
+.opcoes { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+
+.opcao { border: 2px solid var(--cor-ok); border-radius: 0.5rem; padding: 0.5rem 0.8rem; background: var(--cor-superficie); }
+
+.opcao p { margin: 0.15rem 0; }
+
+.opcao-errada { border-color: var(--cor-erro); border-style: dashed; }
+
+.opcao-estado { font-weight: 700; color: var(--cor-ok); }
+
+.opcao-errada .opcao-estado { color: var(--cor-erro); }
+
+.opcao-texto { font-weight: 700; }
+
+.etapa-nivel { border-left: 6px solid var(--cor-destaque); }

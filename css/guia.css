@@ -1,0 +1,31 @@
+/* Caderno de erros e "Que padrão usar?". Só variáveis de tema de base.css. */
+.caderno-resumo { font-weight: 700; }
+
+.caderno-nota { color: var(--cor-texto-suave); }
+
+.guia-filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+
+.guia-filtro {
+  font: inherit;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 1rem;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.guia-filtro[aria-pressed="true"] { border: 2px solid var(--cor-destaque); font-weight: 700; }
+
+.guia-lista { display: grid; gap: 0.6rem; margin-bottom: 3rem; }
+
+.guia-item {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.6rem;
+  background: var(--cor-superficie);
+}
+
+.guia-item summary { font-weight: 700; cursor: pointer; }
+
+.guia-padrao { color: var(--cor-destaque); font-weight: 700; }

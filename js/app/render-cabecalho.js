@@ -42,7 +42,9 @@
       dom.el('p', {}, [versao.CREDITO + ' · ', dom.el('a', { href: 'novidades.html' }, 'Versão ' + versao.NUMERO, doc)], doc),
       dom.el('p', {}, 'Ajude a manter este projeto vivo.', doc),
       dom.el('p', {}, 'Contribua via Pix:', doc),
-      dom.el('p', {}, dom.el('strong', {}, '035.395.061.01', doc), doc)
+      dom.el('p', {}, dom.el('strong', {}, '035.395.061.01', doc), doc),
+      dom.el('p', {}, ['Software livre e de código aberto, sob a ',
+        dom.el('a', { href: 'LICENSE.txt' }, 'Licença MIT', doc), '.'], doc)
     ], doc);
     doc.body.appendChild(no);
     return no;

@@ -21,3 +21,7 @@ Curso interativo em português, do zero absoluto a sistemas com IA. Desenvolvido
 O tema selecionado e o progresso são guardados no navegador. Use **Progresso → Exportar progresso** para guardar uma cópia em JSON.
 
 A página [Novidades](novidades.html) reúne as mudanças de versão.
+
+## Licença
+
+Software livre e de código aberto, sob a [Licença MIT](LICENSE.txt). © 2026 Rômulo Penha.

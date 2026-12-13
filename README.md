@@ -13,6 +13,7 @@ Curso interativo em português, do zero absoluto a sistemas com IA. Desenvolvido
 
 ## O que você encontra
 
+- **Casos na prática**: em cada conteúdo, 3 animações de situações diferentes (situação, problema, solução e resultado).
 - **Tour guiado** no primeiro acesso (com **Ver depois**) e sempre pelo botão **Fazer o tour**, mostrando cada tela e como salvar o progresso.
 - **Trilha de estudo** com nove níveis, conceitos de arquitetura e exemplos.
 - **Avaliações** para praticar e avançar na trilha.

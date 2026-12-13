@@ -12,6 +12,8 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.13.0', data: '2026-12-13', itens: [
+      'Cada conteúdo ganhou a seção "Casos na prática", com 3 animações de situações diferentes (51 no total).'] },
     { versao: '1.12.0', data: '2026-12-13', itens: [
       'O tour do primeiro acesso ganhou o botão "Ver depois".'] },
     { versao: '1.11.0', data: '2026-12-13', itens: [

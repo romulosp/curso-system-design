@@ -33,3 +33,7 @@
 .anim-cartao.caido { border-style: dashed; border-color: var(--cor-acao); }
 .anim-cartao.ativo { border-color: var(--cor-destaque); border-width: 4px; }
 .anim-cartao.oculto { visibility: hidden; }
+/* Casos na prática no celular: caixas em três colunas sem se encostar. */
+@media (max-width: 34rem) {
+  [data-animacao*="/caso-"] .anim-no { box-sizing: border-box; width: 29%; max-width: 29%; padding: 0.2rem; font-size: 0.72rem; line-height: 1.2; overflow-wrap: anywhere; }
+}

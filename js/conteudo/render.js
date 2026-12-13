@@ -108,6 +108,20 @@
     return secao(item, 'pratique', 'Pratique', filhos, doc);
   }
 
+  /* Três situações diferentes, contadas em animação, quando o módulo tem (Change 40). */
+  function roteirosDeCasos(item) {
+    var lista = [];
+    for (var i = 0; motor && motor.obter(item.id + '/caso-' + i); i++) { lista.push(motor.obter(item.id + '/caso-' + i)); }
+    return lista;
+  }
+
+  function casos(item, doc) {
+    var lista = roteirosDeCasos(item);
+    return lista.length ? secao(item, 'casos', 'Casos na prática', [dom.el('p', {},
+      'Três situações diferentes. Cada uma mostra o problema e a solução passo a passo.', doc)].concat(
+      lista.map(function (r) { return blocos.bloco(r, doc); })), doc) : null;
+  }
+
   /* Situação, decisão e resultado de um exemplo, quando o módulo tem. */
   function caso(item, doc) {
     var c = item.estudoDeCaso;
@@ -127,6 +141,7 @@
       secao(item, 'trade-off', 'Trade-off central', [dom.el('p', { class: 'trade-off' }, item.tradeOff, doc)], doc),
       secao(item, 'exemplos', 'Exemplos reais', paragrafos(item.exemplos, doc), doc),
       caso(item, doc),
+      casos(item, doc),
       aprofundamento(item, doc),
       secao(item, 'erros', 'Erros comuns em entrevista', [lista(item.errosEntrevista, doc)], doc),
       pratique(item, doc)
@@ -149,6 +164,7 @@
       ], doc)], doc),
       secao(item, 'ideias', 'Três ideias que aparecem em todo o curso', [lista(item.ideias, doc, null, item.id + '/ideia-')], doc),
       caso(item, doc),
+      casos(item, doc),
       aprofundamento(item, doc),
       secao(item, 'erros', 'Erros comuns em entrevista', [lista(item.errosEntrevista, doc)], doc),
       pratique(item, doc)
@@ -162,6 +178,7 @@
         ['contras', 'Pontos negativos'], ['trade-off', 'Trade-off central'], ['exemplos', 'Exemplos reais']];
     if (roteiroDe(item)) { base.splice(1, 0, ['animacao', 'Veja funcionando']); }
     if (item.estudoDeCaso) { base.push(['caso', 'Estudo de caso']); }
+    if (roteirosDeCasos(item).length) { base.push(['casos', 'Casos na prática']); }
     return base.concat([['aprofundamento', 'Aprofundamento técnico'], ['erros', 'Erros comuns em entrevista'],
       ['pratique', 'Pratique']]).map(function (p) { return { id: item.id + '-' + p[0], rotulo: p[1] }; });
   }

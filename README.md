@@ -7,7 +7,10 @@ Curso interativo em português, do zero absoluto a sistemas com IA. Desenvolvido
 **Chave Pix:** `035.395.061.01`
 
 ## Como começar
+## AMBIENTE ONLINE 
+1. Abra https://romulosp.github.io/curso-system-design
 
+## AMBIENTE LOCAL 
 1. No GitHub, escolha **Code → Download ZIP** e extraia a pasta.
 2. Abra [index.html](index.html) com dois cliques. O curso roda no navegador, sem instalação ou servidor local.
 

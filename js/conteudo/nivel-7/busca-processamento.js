@@ -91,6 +91,6 @@
       'Escolher fluxo quando um lote diário resolve.'
     ],
     laboratorio: null,
-    questoes: ['busca-processamento-q1', 'busca-processamento-q2', 'busca-processamento-q3', 'busca-processamento-q4', 'busca-processamento-q5']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'busca-processamento-q' + (i + 1); })
   };
 });

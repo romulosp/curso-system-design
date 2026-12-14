@@ -100,6 +100,6 @@
       'Compartilhar um único banco entre todos os serviços.'
     ],
     laboratorio: null,
-    questoes: ['microsservicos-q1', 'microsservicos-q2', 'microsservicos-q3', 'microsservicos-q4', 'microsservicos-q5', 'microsservicos-q6', 'microsservicos-q7', 'microsservicos-q8', 'microsservicos-q9', 'microsservicos-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'microsservicos-q' + (i + 1); })
   };
 });

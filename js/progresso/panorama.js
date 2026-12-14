@@ -32,7 +32,7 @@
     return 'Concluí ' + rotuloEtapa + ' do Treinamento de System Design com nota ' + nota + '%. Desenvolvido por: ' + AUTOR + '.';
   }
 
-  /* entrada: {etapa, prova (itens com modulo/secao/correta), respostas, nota, minimo, tituloDe, nivelDe}. */
+  /* Pontuações são opcionais para manter chamadas com gabaritos legados por índice. */
   function gerar(entrada) {
     var prova = entrada.prova;
     var porModulo = {};
@@ -43,8 +43,10 @@
       if (!porModulo[q.modulo]) { porModulo[q.modulo] = { acertos: 0, total: 0 }; ordem.push(q.modulo); }
       var m = porModulo[q.modulo];
       m.total += 1;
-      if (entrada.respostas[i] === q.correta) { m.acertos += 1; acertos += 1; return; }
-      faltou[q.modulo + '#' + q.secao] = { modulo: q.modulo, secao: q.secao };
+      var pontuacao = entrada.pontuacoes ? entrada.pontuacoes[i] : Number(entrada.respostas[i] === q.correta);
+      m.acertos += pontuacao;
+      acertos += pontuacao;
+      if (pontuacao < 1) { faltou[q.modulo + '#' + q.secao] = { modulo: q.modulo, secao: q.secao }; }
     });
     var cobriu = entrada.etapa.modulos.filter(function (m) { return porModulo[m]; }).map(function (m) {
       var d = porModulo[m];
@@ -52,7 +54,7 @@
     });
     var aprovado = entrada.nota >= entrada.minimo;
     var r = rotulo(entrada.etapa, entrada.tituloDe);
-    return {
+    var panorama = {
       etapaId: entrada.etapa.id, tipo: entrada.etapa.tipo,
       titulo: entrada.etapa.tipo === 'modulo' ? entrada.etapa.titulo + ': ' + entrada.tituloDe(entrada.etapa.modulos[0]) : entrada.etapa.titulo,
       rotulo: r, nota: entrada.nota, aprovado: aprovado, acertos: acertos, total: prova.length, cobriu: cobriu,
@@ -65,6 +67,12 @@
       }),
       texto: aprovado ? texto(r, entrada.nota) : null
     };
+    if (entrada.pontuacoes) {
+      panorama.respostas = prova.map(function (q, i) {
+        return { id: q.id, tipo: q.tipo, resposta: entrada.respostas[i], pontuacao: entrada.pontuacoes[i] };
+      });
+    }
+    return panorama;
   }
 
   return { gerar: gerar, rotulo: rotulo, texto: texto, AUTOR: AUTOR, FORTE: FORTE, FRACO: FRACO, SECOES: SECOES };

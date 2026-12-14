@@ -12,6 +12,9 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.14.0', data: '2026-12-14', itens: [
+      'Cada um dos 17 módulos ganhou um banco de 200 questões, e cada teste sorteia 15 delas (35% fáceis ou médias, 65% difíceis).',
+      'Oito formatos de questão: escolha única, verdadeiro ou falso, várias corretas, ordenar, associar, completar lacunas, cálculo e resposta curta.'] },
     { versao: '1.13.1', data: '2026-12-13', itens: [
       'O enunciado das questões (e o título dos cartões de laboratórios, desafios e simulador) voltou para dentro do cartão.'] },
     { versao: '1.13.0', data: '2026-12-13', itens: [

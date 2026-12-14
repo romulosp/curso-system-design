@@ -100,6 +100,6 @@
       'Esquecer o versionamento dos eventos.'
     ],
     laboratorio: 'eventos-cqrs',
-    questoes: ['eventos-cqrs-q1', 'eventos-cqrs-q2', 'eventos-cqrs-q3', 'eventos-cqrs-q4', 'eventos-cqrs-q5', 'eventos-cqrs-q6', 'eventos-cqrs-q7', 'eventos-cqrs-q8', 'eventos-cqrs-q9', 'eventos-cqrs-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'eventos-cqrs-q' + (i + 1); })
   };
 });

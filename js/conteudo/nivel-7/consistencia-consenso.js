@@ -94,6 +94,6 @@
       'Confiar no relógio para decidir qual escrita é a mais nova.'
     ],
     laboratorio: null,
-    questoes: ['consistencia-consenso-q1', 'consistencia-consenso-q2', 'consistencia-consenso-q3', 'consistencia-consenso-q4', 'consistencia-consenso-q5']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'consistencia-consenso-q' + (i + 1); })
   };
 });

@@ -99,6 +99,6 @@
       'Confiar em qualquer chamada que venha da rede interna.'
     ],
     laboratorio: null,
-    questoes: ['seguranca-q1', 'seguranca-q2', 'seguranca-q3', 'seguranca-q4', 'seguranca-q5']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'seguranca-q' + (i + 1); })
   };
 });

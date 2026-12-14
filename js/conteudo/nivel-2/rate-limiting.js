@@ -100,6 +100,6 @@
       'Limitar só por IP e esquecer contas e robôs distribuídos.'
     ],
     laboratorio: 'rate-limiter',
-    questoes: ['rate-limiting-q1', 'rate-limiting-q2', 'rate-limiting-q3', 'rate-limiting-q4', 'rate-limiting-q5', 'rate-limiting-q6', 'rate-limiting-q7', 'rate-limiting-q8', 'rate-limiting-q9', 'rate-limiting-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'rate-limiting-q' + (i + 1); })
   };
 });

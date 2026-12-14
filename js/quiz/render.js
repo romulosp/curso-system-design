@@ -1,13 +1,13 @@
-/* SD.quiz.render: painel das etapas, prova e resultado. Só SD.core.dom; estado em texto e ícone (R11). */
+/* SD.quiz.render: painel das etapas, prova e resultado. Estado em texto e ícone. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('../core/dom.js'));
+    module.exports = factory(require('../core/dom.js'), require('./formatos.js'), require('./campos.js'));
   } else {
     root.SD = root.SD || {};
     root.SD.quiz = root.SD.quiz || {};
-    root.SD.quiz.render = factory(root.SD.core.dom);
+    root.SD.quiz.render = factory(root.SD.core.dom, root.SD.quiz.formatos, root.SD.quiz.campos);
   }
-})(typeof self !== 'undefined' ? self : this, function (dom) {
+})(typeof self !== 'undefined' ? self : this, function (dom, formatos, campos) {
   'use strict';
 
   var ESTADOS = {
@@ -44,23 +44,33 @@
 
   function questao(q, i, responder, doc) {
     var grupo = 'q' + i;
-    var opcoes = q.alternativas.map(function (alt, j) {
-      var id = grupo + '-a' + j;
-      var radio = dom.el('input', { type: 'radio', name: grupo, id: id, value: j }, [], doc);
-      radio.addEventListener('change', function () { responder(i, j); });
-      return dom.el('div', { class: 'alternativa' }, [radio, dom.el('label', { for: id }, alt, doc)], doc);
-    });
+    function guardar(resposta) { responder(i, resposta); }
+    var opcoes;
+    var instrucao = '';
+    if (formatos.escolha(q.tipo) || !q.tipo) {
+      instrucao = q.tipo === 'varias' ? 'Marque todas as corretas.' : 'Marque uma alternativa.';
+      opcoes = campos.escolhas(q, grupo, guardar, doc);
+    } else if (q.tipo === 'numerica' || q.tipo === 'curta') {
+      opcoes = campos.escrita(q, grupo, guardar, doc);
+    } else {
+      opcoes = campos.posicionar(q, grupo, guardar, doc);
+    }
     return dom.el('fieldset', { class: 'questao', id: 'questao-' + (i + 1), tabindex: '-1' }, [
-      dom.el('legend', {}, (i + 1) + '. ' + q.enunciado, doc)
+      dom.el('legend', {}, (i + 1) + '. ' + q.enunciado, doc),
+      q.contexto ? dom.el('p', { class: 'questao-contexto' }, q.contexto, doc) : null,
+      instrucao ? dom.el('p', { class: 'questao-instrucao' }, instrucao, doc) : null
     ].concat(opcoes), doc);
   }
 
   /* onCorrigir(respostas) só é chamado com todas as respostas; senão mostra quantas faltam. */
   function prova(questoes, onCorrigir, doc, aoResponder) {
     var respostas = [];
+    function respondida(q, i) {
+      return q.tipo ? formatos.respondida(q, respostas[i]) : Number.isInteger(respostas[i]);
+    }
     function responder(i, j) {
       respostas[i] = j;
-      if (aoResponder) { aoResponder(i, respostas.filter(Number.isInteger).length); }
+      if (aoResponder) { aoResponder(i, questoes.filter(respondida).length, respondida(questoes[i], i)); }
     }
     var aviso = dom.el('p', { class: 'aviso-prova', role: 'status', 'aria-live': 'polite' }, '', doc);
     var form = dom.el('form', { class: 'prova', novalidate: true }, questoes.map(function (q, i) {
@@ -68,7 +78,7 @@
     }).concat([aviso, dom.el('button', { type: 'submit', class: 'botao' }, 'Corrigir', doc)]), doc);
     form.addEventListener('submit', function (evento) {
       if (evento && evento.preventDefault) { evento.preventDefault(); }
-      var faltam = questoes.filter(function (_, i) { return typeof respostas[i] !== 'number'; }).length;
+      var faltam = questoes.length - questoes.filter(respondida).length;
       if (faltam) {
         aviso.textContent = 'Responda todas as questões (faltam ' + faltam + ').';
         return;
@@ -88,9 +98,9 @@
     });
     var guia = dom.el('nav', { class: 'guia-prova', 'aria-label': 'Navegação pelas questões' }, [status,
       dom.el('ol', {}, atalhos.map(function (a) { return dom.el('li', {}, a, doc); }), doc)], doc);
-    var form = prova(questoes, onCorrigir, doc, function (i, respondidas) {
-      atalhos[i].className = 'respondida';
-      atalhos[i].setAttribute('aria-label', 'Questão ' + (i + 1) + ', respondida');
+    var form = prova(questoes, onCorrigir, doc, function (i, respondidas, pronta) {
+      atalhos[i].className = pronta ? 'respondida' : '';
+      atalhos[i].setAttribute('aria-label', 'Questão ' + (i + 1) + (pronta ? ', respondida' : ', sem resposta'));
       status.textContent = respondidas + ' de ' + total + ' respondidas';
     });
     return dom.el('div', { class: 'execucao-prova' }, [guia, form], doc);
@@ -109,6 +119,7 @@
   /* animar(id) devolve o "Ver animação" da questão, ou null quando as animações não estão carregadas. */
   function erro(e, doc, animar) {
     var filhos = [dom.el('p', { class: 'erro-enunciado' }, e.enunciado, doc)];
+    if (e.contexto) { filhos.push(dom.el('p', { class: 'questao-contexto' }, e.contexto, doc)); }
     if (e.opcoes) {
       if (e.suaResposta === null) { filhos.push(dom.el('p', {}, 'Sua resposta: sem resposta', doc)); }
       filhos.push(dom.el('ul', { class: 'opcoes' }, e.opcoes.map(function (o) { return opcao(o, doc); }), doc));
@@ -116,21 +127,45 @@
       filhos.push(dom.el('p', {}, 'Sua resposta: ' + (e.suaResposta === null ? 'sem resposta' : e.suaResposta), doc));
       filhos.push(dom.el('p', {}, 'Resposta certa: ' + e.correta, doc));
     }
+    if (e.tipo && e.pontuacao !== 0 && e.pontuacao !== 1) {
+      filhos.push(dom.el('p', {}, 'Pontos: ' + pontos(e.pontuacao) + ' de 1', doc));
+    }
+    if (e.passos && e.passos.length) {
+      filhos.push(dom.el('ol', {}, e.passos.map(function (passo) {
+        return dom.el('li', {}, passo.rotulo, doc);
+      }), doc));
+    }
+    if (e.justificativas && e.justificativas.length) {
+      filhos.push(dom.el('ol', {}, e.justificativas.map(function (item) {
+        return dom.el('li', {}, item.texto + ' — ' + item.porque, doc);
+      }), doc));
+    }
     filhos.push(dom.el('p', { class: 'erro-explicacao' }, e.explicacao, doc));
+    if (e.fonte) { filhos.push(dom.el('p', { class: 'questao-fonte' }, 'Fonte: ' + e.fonte.referencia, doc)); }
     var animacao = animar && e.animacao ? animar(e.animacao) : null;
     if (animacao) { filhos.push(animacao); }
     filhos.push(dom.el('a', { href: e.link }, 'Revisar no conteúdo', doc));
     return dom.el('li', { class: 'erro' }, filhos, doc);
   }
 
+  function pontos(n) { return Number(n.toFixed(2)).toLocaleString('pt-BR'); }
+
   function resultado(opcoes, doc) {
     var r = opcoes.resultado;
+    var parcial = r.pontuacoes && r.pontuacoes.some(function (p) { return p > 0 && p < 1; });
     var filhos = [
       dom.el('h2', {}, 'Resultado: ' + r.nota + '%', doc),
       dom.el('p', { class: 'situacao ' + (r.aprovado ? 'situacao-ok' : 'situacao-falha') },
         (r.aprovado ? '✔ Aprovado' : '✖ Não atingiu a nota mínima') + ' (mínimo ' + opcoes.minimo + '%)', doc),
-      dom.el('p', {}, 'Você acertou ' + r.acertos + ' de ' + r.total + ' questões.', doc)
+      dom.el('p', {}, !parcial ? 'Você acertou ' + r.acertos + ' de ' + r.total + ' questões.' :
+        'Você obteve ' + pontos(r.acertos) + ' de ' + r.total + ' pontos.', doc)
     ];
+    if (r.dificuldades && (r.dificuldades.faceisMedias.total || r.dificuldades.dificeis.total)) {
+      var faceis = r.dificuldades.faceisMedias;
+      var dificeis = r.dificuldades.dificeis;
+      filhos.push(dom.el('p', {}, 'Fáceis e médias: ' + pontos(faceis.acertos) + ' de ' + faceis.total +
+        '. Difíceis: ' + pontos(dificeis.acertos) + ' de ' + dificeis.total + '.', doc));
+    }
     if (r.erradas.length) {
       filhos.push(dom.el('h3', {}, 'O que revisar', doc));
       filhos.push(dom.el('ul', { class: 'revisar' }, r.revisar.map(function (m) {
@@ -138,6 +173,11 @@
       }), doc));
       filhos.push(dom.el('h3', {}, 'Explicações das questões erradas', doc));
       filhos.push(dom.el('ol', { class: 'erros' }, r.erradas.map(function (e) { return erro(e, doc, opcoes.animar); }), doc));
+    }
+    var certas = (r.itens || []).filter(function (item) { return item.pontuacao === 1 && item.fonte; });
+    if (certas.length) {
+      filhos.push(dom.el('details', {}, [dom.el('summary', {}, 'Correção das questões certas', doc),
+        dom.el('ol', { class: 'erros' }, certas.map(function (e) { return erro(e, doc, opcoes.animar); }), doc)], doc));
     }
     var acoes = [dom.el('button', { type: 'button', class: 'botao', onclick: opcoes.onRefazer }, 'Refazer com novas questões', doc)];
     if (r.aprovado && opcoes.proxima) {

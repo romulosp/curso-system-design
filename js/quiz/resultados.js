@@ -66,7 +66,7 @@
       return Math.round(soma / mods.length);
     }
 
-    function registrar(id, nota, semente) {
+    function registrar(id, nota, semente, questoes) {
       var e = etapa(id);
       if (!e) { throw new RangeError('quiz: etapa desconhecida "' + id + '"'); }
       var todos = ler();
@@ -76,6 +76,7 @@
         tentativas: antes.tentativas + 1, melhorNota: Math.max(antes.melhorNota, nota),
         aprovado: antes.aprovado || aprovado, ultima: { nota: nota, semente: semente }
       };
+      if (Array.isArray(questoes)) { todos[id].ultima.questoes = questoes.slice(); }
       store.set(CHAVE, todos);
       var N = events.NOMES;
       events.emit(aprovado ? N.TESTE_APROVADO : N.TESTE_REPROVADO, { provaId: id, nota: nota });

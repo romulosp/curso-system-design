@@ -113,7 +113,6 @@
       'Esquecer de estimar números (req/s, GB, conexões) antes de desenhar a arquitetura.'
     ],
     laboratorio: null,
-    questoes: ['fundamentos-q1', 'fundamentos-q2', 'fundamentos-q3', 'fundamentos-q4', 'fundamentos-q5',
-      'fundamentos-q6', 'fundamentos-q7', 'fundamentos-q8', 'fundamentos-q9', 'fundamentos-q10', 'fundamentos-q11', 'fundamentos-q12', 'fundamentos-q13', 'fundamentos-q14', 'fundamentos-q15']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'fundamentos-q' + (i + 1); })
   };
 });

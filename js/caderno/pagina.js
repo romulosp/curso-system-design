@@ -41,17 +41,38 @@
 
     function questoesDe(ids) { return ids.map(Q.banco.porId).filter(Boolean); }
 
+    function moduloDe(id) {
+      var partes = typeof id === 'string' && /^([a-z0-9-]+)-q[1-9]\d*$/.exec(id);
+      return partes && conteudo.porId(partes[1]) ? partes[1] : null;
+    }
+
+    function disponiveis(ids) {
+      return ids.filter(function (id) { return Q.banco.porId(id) || (Q.carregar && moduloDe(id)); });
+    }
+
+    function carregar(ids) {
+      var aindaNaoCarregados = ids.filter(function (id) { return !Q.banco.porId(id); }).map(moduloDe).filter(Boolean);
+      if (!Q.carregar || !aindaNaoCarregados.length) { aplicar(questoesDe(ids)); return; }
+      mostrar([p('Carregando as questões…', 'situacao')]);
+      return Q.carregar.carregar(Array.from(new Set(aindaNaoCarregados))).then(function () {
+        aplicar(questoesDe(ids));
+      }).catch(function () {
+        mostrar([p('Não foi possível carregar as questões.'), botao('Tentar novamente', function () { carregar(ids); }),
+          botao('Voltar ao caderno', painel)]);
+      });
+    }
+
     function painel() {
       var r = C.resumo(SD.core.store, agora());
-      var hoje = questoesDe(r.hoje);
-      var depois = questoesDe(r.depois.map(function (x) { return x.id; }));
+      var hoje = disponiveis(r.hoje);
+      var depois = disponiveis(r.depois.map(function (x) { return x.id; }));
       var nos = [dom.el('h1', {}, 'Caderno de erros', doc),
         p('As questões que você errar voltam depois de 1, 3 e 7 dias. Três acertos no dia marcado tiram a questão daqui.', 'introducao'),
         p('Para hoje: ' + hoje.length + ' · Agendadas: ' + depois.length + ' · Aprendidas: ' + r.aprendidas, 'caderno-resumo')];
-      if (hoje.length) { nos.push(botao('Revisar as de hoje (' + hoje.length + ')', function () { aplicar(hoje); })); }
+      if (hoje.length) { nos.push(botao('Revisar as de hoje (' + hoje.length + ')', function () { carregar(hoje); })); }
       if (depois.length) {
         nos.push(p('A próxima volta em ' + r.depois[0].dias + (r.depois[0].dias === 1 ? ' dia.' : ' dias.')));
-        nos.push(botao('Treinar as agendadas agora (' + depois.length + ')', function () { aplicar(depois); }));
+        nos.push(botao('Treinar as agendadas agora (' + depois.length + ')', function () { carregar(depois); }));
         nos.push(p('No treino antecipado, acertar não adianta a agenda; errar reinicia a questão.', 'caderno-nota'));
       }
       if (!hoje.length && !depois.length) {
@@ -62,6 +83,10 @@
     }
 
     function aplicar(questoes) {
+      if (!questoes.length) {
+        mostrar([p('Nenhuma das questões desta revisão está disponível.'), botao('Voltar ao caderno', painel)]);
+        return;
+      }
       var prova = Q.motor.montar(questoes, semente++);
       mostrar([dom.el('h1', {}, 'Revisão', doc), p(prova.length + (prova.length === 1 ? ' questão.' : ' questões.'), 'introducao'),
         Q.render.montarProva(prova, function (respostas) { corrigir(prova, respostas); }, doc)]);
@@ -69,8 +94,13 @@
 
     function corrigir(prova, respostas) {
       var r = Q.motor.corrigir(prova, respostas, nivelDe);
-      C.revisar(SD.core.store, prova.map(function (q, i) { return { id: q.id, acertou: respostas[i] === q.correta }; }), agora());
-      mostrar([dom.el('h1', {}, 'Resultado da revisão', doc), p('Você acertou ' + r.acertos + ' de ' + r.total + '.', 'situacao'),
+      C.revisar(SD.core.store, prova.map(function (q, i) {
+        return { id: q.id, acertou: r.pontuacoes[i] === 1 };
+      }), agora());
+      var parcial = r.pontuacoes.some(function (p) { return p > 0 && p < 1; });
+      mostrar([dom.el('h1', {}, 'Resultado da revisão', doc),
+        p(!parcial ? 'Você acertou ' + r.acertos + ' de ' + r.total + '.' :
+          'Você obteve ' + Number(r.acertos.toFixed(2)).toLocaleString('pt-BR') + ' de ' + r.total + ' pontos.', 'situacao'),
         r.erradas.length ? dom.el('ol', { class: 'erros' }, r.erradas.map(function (e) { return Q.render.erro(e, doc, animar); }), doc) : null,
         botao('Voltar ao caderno', painel)]);
     }

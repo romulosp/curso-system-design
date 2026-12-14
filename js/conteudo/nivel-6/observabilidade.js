@@ -97,6 +97,6 @@
       'Usar a média de latência em vez de percentis.'
     ],
     laboratorio: null,
-    questoes: ['observabilidade-q1', 'observabilidade-q2', 'observabilidade-q3', 'observabilidade-q4', 'observabilidade-q5']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'observabilidade-q' + (i + 1); })
   };
 });

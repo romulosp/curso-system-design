@@ -1,80 +1,88 @@
-/* SD.quiz.banco: valida, registra e consulta as questões. Cada arquivo js/quiz/questoes/<modulo>.js
- * registra um array de questões aqui (no navegador). */
+/* SD.quiz.banco: valida, registra e consulta as questões dos módulos. */
 (function (root, factory) {
-  var api = factory();
   if (typeof module === 'object' && module.exports) {
-    module.exports = api;
+    module.exports = factory(require('./formatos.js'));
   } else {
     root.SD = root.SD || {};
     root.SD.quiz = root.SD.quiz || {};
-    root.SD.quiz.banco = api;
+    root.SD.quiz.banco = factory(root.SD.quiz.formatos);
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (formatos) {
   'use strict';
 
-  var TIPOS = ['multipla', 'vf', 'cenario'];
   var SECOES = ['o-que-e', 'situacao-ideal', 'pros', 'contras', 'trade-off', 'exemplos', 'caso', 'aprofundamento',
-    'erros', 'analogia', 'conceitos', 'ideias'];
-  var VF = ['Verdadeiro', 'Falso'];
+    'erros', 'analogia', 'conceitos', 'ideias', 'animacao', 'casos', 'pratique'];
+  var DIFICULDADES = ['facil', 'media', 'dificil'];
+  var FONTES = ['entrevista', 'concurso', 'original'];
 
   function texto(v) { return typeof v === 'string' && v.trim() !== ''; }
 
   function validar(q) {
-    var erros = [];
     if (!q || typeof q !== 'object') { return ['questão ausente']; }
+    var erros = [];
     ['id', 'modulo', 'enunciado', 'explicacao'].forEach(function (c) {
       if (!texto(q[c])) { erros.push('campo "' + c + '" ausente ou vazio'); }
     });
-    if (TIPOS.indexOf(q.tipo) < 0) { erros.push('tipo desconhecido'); }
     if (SECOES.indexOf(q.secao) < 0) { erros.push('seção desconhecida'); }
     if (texto(q.id) && texto(q.modulo) && q.id.indexOf(q.modulo + '-q') !== 0) {
       erros.push('id deve começar com "' + q.modulo + '-q"');
     }
-    var alt = q.alternativas;
-    if (!Array.isArray(alt) || !alt.every(texto)) {
-      erros.push('alternativas inválidas');
-    } else if (q.tipo === 'vf') {
-      if (alt.length !== 2 || alt[0] !== VF[0] || alt[1] !== VF[1]) { erros.push('vf exige Verdadeiro e Falso'); }
-    } else if (TIPOS.indexOf(q.tipo) >= 0 && (alt.length < 3 || alt.length > 5)) {
-      erros.push('exige de 3 a 5 alternativas');
+    if (q.contexto !== undefined && !texto(q.contexto)) { erros.push('contexto inválido'); }
+    var legado = q.tipo === 'multipla' || q.tipo === 'cenario' || q.tipo === 'vf';
+    var temMetadados = q.dificuldade !== undefined || q.grupo !== undefined || q.fonte !== undefined;
+    if (!legado || temMetadados) {
+      if (DIFICULDADES.indexOf(q.dificuldade) < 0) { erros.push('dificuldade desconhecida'); }
+      if (!texto(q.grupo)) { erros.push('grupo ausente ou vazio'); }
+      if (!q.fonte || FONTES.indexOf(q.fonte.tipo) < 0 || !texto(q.fonte.referencia)) {
+        erros.push('fonte exige tipo e referência');
+      }
     }
-    if (!Array.isArray(alt) || !Number.isInteger(q.correta) || q.correta < 0 || q.correta >= alt.length) {
-      erros.push('correta fora da faixa');
-    }
-    /* "porque" (opcional na validação, exigido pelo teste de integridade): uma frase por alternativa, na mesma ordem. */
-    if (q.porque !== undefined && !(Array.isArray(q.porque) && Array.isArray(alt) && q.porque.length === alt.length &&
-      q.porque.every(texto))) {
-      erros.push('porque: use uma frase por alternativa');
-    }
-    return erros;
+    return erros.concat(formatos.validar(q));
   }
 
   function create() {
-    var itens = {};
-    var ordem = [];
-    var api = {
+    var itens = new Map();
+    var modulos = new Map();
+
+    function verificar(q, idsDoLote) {
+      var erros = validar(q);
+      if (erros.length) { throw new Error('questão "' + (q && q.id) + '" inválida: ' + erros.join('; ')); }
+      if (itens.has(q.id) || (idsDoLote && idsDoLote.has(q.id))) {
+        throw new Error('questão "' + q.id + '" já registrada');
+      }
+    }
+
+    function inserir(q) {
+      itens.set(q.id, q);
+      if (!modulos.has(q.modulo)) { modulos.set(q.modulo, []); }
+      modulos.get(q.modulo).push(q);
+      return q;
+    }
+
+    return {
       validar: validar,
       registrar: function (q) {
-        var erros = validar(q);
-        if (erros.length) { throw new Error('questão "' + (q && q.id) + '" inválida: ' + erros.join('; ')); }
-        if (itens[q.id]) { throw new Error('questão "' + q.id + '" já registrada'); }
-        itens[q.id] = q;
-        ordem.push(q.id);
-        return q;
+        verificar(q);
+        return inserir(q);
       },
-      registrarLista: function (lista) { return lista.map(api.registrar); },
-      porId: function (id) { return itens[id] || null; },
-      todas: function () { return ordem.map(function (id) { return itens[id]; }); },
-      porModulo: function (modulo) {
-        return api.todas().filter(function (q) { return q.modulo === modulo; });
-      }
+      registrarLista: function (lista) {
+        if (!Array.isArray(lista)) { throw new TypeError('lista de questões inválida'); }
+        var idsDoLote = new Set();
+        for (var i = 0; i < lista.length; i++) {
+          verificar(lista[i], idsDoLote);
+          idsDoLote.add(lista[i].id);
+        }
+        return lista.map(inserir);
+      },
+      porId: function (id) { return itens.get(id) || null; },
+      todas: function () { return Array.from(itens.values()); },
+      porModulo: function (modulo) { return (modulos.get(modulo) || []).slice(); }
     };
-    return api;
   }
 
   var padrao = create();
   padrao.create = create;
-  padrao.TIPOS = TIPOS;
+  padrao.TIPOS = formatos.TIPOS;
   padrao.SECOES = SECOES;
   return padrao;
 });

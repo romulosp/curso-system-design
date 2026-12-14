@@ -101,6 +101,6 @@
       'Esquecer o hot key das contas famosas.'
     ],
     laboratorio: 'sharding',
-    questoes: ['sharding-q1', 'sharding-q2', 'sharding-q3', 'sharding-q4', 'sharding-q5', 'sharding-q6', 'sharding-q7', 'sharding-q8', 'sharding-q9', 'sharding-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'sharding-q' + (i + 1); })
   };
 });

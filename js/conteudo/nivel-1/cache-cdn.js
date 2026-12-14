@@ -105,6 +105,6 @@
       'Não diferenciar cache de aplicação (Redis) de CDN (conteúdo estático perto do usuário).'
     ],
     laboratorio: 'cache',
-    questoes: ['cache-cdn-q1', 'cache-cdn-q2', 'cache-cdn-q3', 'cache-cdn-q4', 'cache-cdn-q5', 'cache-cdn-q6', 'cache-cdn-q7', 'cache-cdn-q8', 'cache-cdn-q9', 'cache-cdn-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'cache-cdn-q' + (i + 1); })
   };
 });

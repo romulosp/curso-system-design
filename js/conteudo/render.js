@@ -103,7 +103,8 @@
       filhos.push(dom.el('p', {}, 'Laboratório: ' + (NOMES_LAB[item.laboratorio] || item.laboratorio) + '.', doc));
       filhos.push(dom.el('a', { class: 'link-nivel', href: 'lab.html?id=' + item.laboratorio }, 'Abrir o laboratório', doc));
     }
-    filhos.push(dom.el('p', {}, item.questoes.length + ' questões no teste deste módulo.', doc));
+    var quantidade = Math.min(item.questoes.length, 15);
+    filhos.push(dom.el('p', {}, quantidade + ' questões no teste deste módulo.', doc));
     filhos.push(dom.el('a', { class: 'link-nivel', href: 'quiz.html?prova=modulo-' + item.id }, 'Fazer o teste do módulo', doc));
     return secao(item, 'pratique', 'Pratique', filhos, doc);
   }

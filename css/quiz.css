@@ -29,6 +29,45 @@
 
 .alternativa input { margin-top: 0.35rem; }
 
+.questao-instrucao, .questao-fonte { font-size: 0.9rem; }
+
+.questao input[type="text"] {
+  display: block;
+  width: min(100%, 24rem);
+  margin-top: 0.4rem;
+  padding: 0.55rem;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.4rem;
+}
+
+.itens-questao, .destinos-questao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.item-questao, .destino-questao {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0.45rem;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  font: inherit;
+  text-align: start;
+}
+
+.item-questao { cursor: grab; touch-action: none; }
+.destino-questao { border-style: dashed; cursor: pointer; }
+.item-questao[aria-pressed="true"], .item-questao:focus-visible, .destino-questao:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
 .aviso-prova { min-height: 1.4rem; font-weight: 700; }
 
 .situacao { font-weight: 700; }

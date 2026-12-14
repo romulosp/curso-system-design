@@ -95,6 +95,6 @@
       'Não explicar o estado meio-aberto.'
     ],
     laboratorio: 'circuit-breaker',
-    questoes: ['circuit-breaker-q1', 'circuit-breaker-q2', 'circuit-breaker-q3', 'circuit-breaker-q4', 'circuit-breaker-q5', 'circuit-breaker-q6', 'circuit-breaker-q7', 'circuit-breaker-q8', 'circuit-breaker-q9', 'circuit-breaker-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'circuit-breaker-q' + (i + 1); })
   };
 });

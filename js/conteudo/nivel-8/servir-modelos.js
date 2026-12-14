@@ -97,6 +97,6 @@
       'Escolher o maior modelo para todas as tarefas.'
     ],
     laboratorio: null,
-    questoes: ['servir-modelos-q1', 'servir-modelos-q2', 'servir-modelos-q3', 'servir-modelos-q4', 'servir-modelos-q5']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'servir-modelos-q' + (i + 1); })
   };
 });

@@ -89,6 +89,6 @@
       'Não ter conjunto de perguntas para avaliar a busca.'
     ],
     laboratorio: null,
-    questoes: ['busca-contexto-q1', 'busca-contexto-q2', 'busca-contexto-q3', 'busca-contexto-q4', 'busca-contexto-q5']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'busca-contexto-q' + (i + 1); })
   };
 });

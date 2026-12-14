@@ -53,13 +53,10 @@
     });
   }
 
-  /* quantidade: mínimo de questões; um módulo aprofundado tem 5 a mais. */
   function validarQuestoes(item, minimo, erros) {
-    var quantidade = Array.isArray(item.questoes) && item.questoes.length === minimo + 5 ? minimo + 5 : minimo;
-    var esperado = [];
-    for (var i = 1; i <= quantidade; i++) { esperado.push(item.id + '-q' + i); }
-    if (!Array.isArray(item.questoes) || item.questoes.join(',') !== esperado.join(',')) {
-      erros.push('questoes: use ' + esperado[0] + ' a ' + esperado[esperado.length - 1]);
+    if (!Array.isArray(item.questoes) || item.questoes.length < minimo ||
+        Array.from(item.questoes).some(function (id, i) { return id !== item.id + '-q' + (i + 1); })) {
+      erros.push('questoes: use pelo menos ' + minimo + ' ids sequenciais do módulo');
     }
   }
 

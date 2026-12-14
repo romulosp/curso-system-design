@@ -98,6 +98,6 @@
       'Falar de failover sem mencionar perda de dados na replicação assíncrona.'
     ],
     laboratorio: 'replicas',
-    questoes: ['replicas-leitura-q1', 'replicas-leitura-q2', 'replicas-leitura-q3', 'replicas-leitura-q4', 'replicas-leitura-q5', 'replicas-leitura-q6', 'replicas-leitura-q7', 'replicas-leitura-q8', 'replicas-leitura-q9', 'replicas-leitura-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'replicas-leitura-q' + (i + 1); })
   };
 });

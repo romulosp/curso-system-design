@@ -55,7 +55,8 @@
     function panorama(etapa, prova, respostas, r) {
       var P = SD.progresso;
       if (!P) { return; }
-      var p = P.panorama.gerar({ etapa: etapa, prova: prova, respostas: respostas, nota: r.nota, minimo: Q.motor.NOTA_MINIMA,
+      var p = P.panorama.gerar({ etapa: etapa, prova: prova, respostas: respostas, pontuacoes: r.pontuacoes,
+        nota: r.nota, minimo: Q.motor.NOTA_MINIMA,
         tituloDe: tituloDe, nivelDe: nivelDe });
       P.historico.salvar(SD.core.store, p);
       var m = P.renderPanorama.montar(p, { win: win, nome: P.certificado.nome(SD.core.store), compartilhar: P.compartilhar, imagem: P.imagem }, doc);
@@ -64,17 +65,18 @@
 
     function aplicar(etapa) {
       var semente = res.proximaSemente(etapa.id);
-      var prova = Q.motor.montar(Q.provas.sortear(etapa, Q.banco, semente), semente);
+      var ultima = res.dados(etapa.id).ultima;
+      var prova = Q.motor.montar(Q.provas.sortear(etapa, Q.banco, semente, ultima && ultima.questoes), semente);
       dom.clear(alvo);
       alvo.appendChild(dom.el('h1', {}, Q.render.nomeEtapa(etapa, tituloDe), doc));
       alvo.appendChild(dom.el('p', { class: 'introducao' }, prova.length + ' questões. Nota mínima: ' + Q.motor.NOTA_MINIMA + '%.', doc));
       alvo.appendChild(Q.render.montarProva(prova, function (respostas) {
         var r = Q.motor.corrigir(prova, respostas, nivelDe);
-        res.registrar(etapa.id, r.nota, semente);
+        res.registrar(etapa.id, r.nota, semente, prova.map(function (q) { return q.id; }));
         var i = plano.indexOf(etapa);
         var animar = SD.animacoes ? function (id) { return SD.animacoes.bloco.bloco(SD.animacoes.motor.obter(id), doc); } : null;
         mostrar(Q.render.resultado({ animar: animar, resultado: r, minimo: Q.motor.NOTA_MINIMA, tituloDe: tituloDe, nivelDe: nivelDe,
-          proxima: plano[i + 1] || null, onRefazer: function () { aplicar(etapa); } }, doc));
+          proxima: plano[i + 1] || null, onRefazer: function () { carregarEtapa(etapa); } }, doc));
         if (SD.caderno && r.erradas.length) {
           SD.caderno.motor.registrarErros(SD.core.store, r.erradas.map(function (e) { return e.id; }), (win.Date || Date).now());
           alvo.appendChild(dom.el('p', { class: 'aviso-caderno' }, [dom.el('a', { href: 'caderno.html' },
@@ -82,6 +84,20 @@
         }
         panorama(etapa, prova, respostas, r);
       }, doc));
+    }
+
+    function carregarEtapa(etapa) {
+      if (!Q.carregar || etapa.modulos.every(function (m) { return Q.banco.porModulo(m).length > 0; })) {
+        aplicar(etapa);
+        return;
+      }
+      mostrar(dom.el('p', { role: 'status' }, 'Carregando as questões da avaliação…', doc));
+      return Q.carregar.carregar(etapa.modulos).then(function () { aplicar(etapa); }).catch(function () {
+        mostrar(dom.el('section', { class: 'mensagem' }, [
+          dom.el('h1', {}, 'Não foi possível carregar as questões', doc),
+          dom.el('button', { type: 'button', class: 'botao', onclick: function () { carregarEtapa(etapa); } }, 'Tentar novamente', doc)
+        ], doc));
+      });
     }
 
     var etapa = idProva === null ? null : res.etapa(idProva);
@@ -94,7 +110,7 @@
       mostrar(Q.render.mensagem('Esta avaliação ainda está bloqueada',
         'Antes, aprove: ' + Q.render.nomeEtapa(falta, tituloDe) + '.', doc));
     } else {
-      aplicar(etapa);
+      carregarEtapa(etapa);
     }
     return { tema: tema, plano: plano, resultados: res, etapa: etapa };
   }

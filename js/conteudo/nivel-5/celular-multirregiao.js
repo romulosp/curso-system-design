@@ -98,6 +98,6 @@
       'Usar o padrão em escala onde ele é excesso.'
     ],
     laboratorio: null,
-    questoes: ['celular-multirregiao-q1', 'celular-multirregiao-q2', 'celular-multirregiao-q3', 'celular-multirregiao-q4', 'celular-multirregiao-q5', 'celular-multirregiao-q6', 'celular-multirregiao-q7', 'celular-multirregiao-q8', 'celular-multirregiao-q9', 'celular-multirregiao-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'celular-multirregiao-q' + (i + 1); })
   };
 });

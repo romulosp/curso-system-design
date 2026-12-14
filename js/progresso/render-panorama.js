@@ -16,10 +16,16 @@
     return dom.el('div', {}, [dom.el('h4', {}, titulo, doc), dom.el('ul', {}, itens, doc)], doc);
   }
 
-  function tabela(p, doc) {
-    var cab = dom.el('tr', {}, ['Módulo', 'Acertos', 'Aproveitamento'].map(function (c) { return dom.el('th', { scope: 'col' }, c, doc); }), doc);
+  function pontos(valor) { return Number(valor.toFixed(2)).toLocaleString('pt-BR'); }
+
+  function tabela(p, parcial, doc) {
+    var cab = dom.el('tr', {}, ['Módulo', parcial ? 'Pontos' : 'Acertos', 'Aproveitamento'].map(function (c) {
+      return dom.el('th', { scope: 'col' }, c, doc);
+    }), doc);
     var linhas = p.cobriu.map(function (c) {
-      return dom.el('tr', {}, [c.titulo, c.acertos + ' de ' + c.total, c.percentual + '%'].map(function (v) { return dom.el('td', {}, v, doc); }), doc);
+      return dom.el('tr', {}, [c.titulo, pontos(c.acertos) + ' de ' + c.total, c.percentual + '%'].map(function (v) {
+        return dom.el('td', {}, v, doc);
+      }), doc);
     });
     return dom.el('table', { class: 'tabela-panorama' }, [dom.el('thead', {}, [cab], doc), dom.el('tbody', {}, linhas, doc)], doc);
   }
@@ -72,11 +78,13 @@
   }
 
   function montar(p, deps, doc) {
+    var parcial = Array.isArray(p.respostas) && p.respostas.some(function (r) { return r.pontuacao > 0 && r.pontuacao < 1; });
     var filhos = [
       dom.el('h3', {}, 'Panorama de desempenho: ' + p.titulo, doc),
-      dom.el('p', { class: 'nota-panorama' }, 'Nota ' + p.nota + '% · ' + p.acertos + ' de ' + p.total + ' questões · ' +
+      dom.el('p', { class: 'nota-panorama' }, 'Nota ' + p.nota + '% · ' + pontos(p.acertos) + ' de ' + p.total +
+        (parcial ? ' pontos · ' : ' questões · ') +
         (p.aprovado ? '✔ Aprovado' : '✖ Abaixo da nota mínima'), doc),
-      dom.el('h4', {}, 'O que foi cobrado', doc), tabela(p, doc),
+      dom.el('h4', {}, 'O que foi cobrado', doc), tabela(p, parcial, doc),
       lista('Pontos fortes', p.fortes.map(function (t) { return dom.el('li', {}, '✔ ' + t, doc); }), doc),
       lista('O que melhorar', p.melhorar.map(function (m) { return dom.el('li', {}, '✖ ' + m.titulo + ' (' + m.percentual + '%)', doc); }), doc),
       lista('O que estudar', p.estudar.map(function (e) { return dom.el('li', {}, dom.el('a', { href: e.link }, e.titulo, doc), doc); }), doc)

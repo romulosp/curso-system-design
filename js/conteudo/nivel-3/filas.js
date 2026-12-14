@@ -104,6 +104,6 @@
       'Usar fila onde o usuário precisa da resposta final na hora, como a autorização do cartão no caixa.'
     ],
     laboratorio: 'fila',
-    questoes: ['filas-q1', 'filas-q2', 'filas-q3', 'filas-q4', 'filas-q5', 'filas-q6', 'filas-q7', 'filas-q8', 'filas-q9', 'filas-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'filas-q' + (i + 1); })
   };
 });

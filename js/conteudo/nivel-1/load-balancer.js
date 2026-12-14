@@ -101,6 +101,6 @@
       'Não dizer qual algoritmo de balanceamento usar e por quê.'
     ],
     laboratorio: 'load-balancer',
-    questoes: ['load-balancer-q1', 'load-balancer-q2', 'load-balancer-q3', 'load-balancer-q4', 'load-balancer-q5', 'load-balancer-q6', 'load-balancer-q7', 'load-balancer-q8', 'load-balancer-q9', 'load-balancer-q10']
+    questoes: Array.from({ length: 200 }, function (_, i) { return 'load-balancer-q' + (i + 1); })
   };
 });

@@ -13,10 +13,10 @@
   'use strict';
 
   /* tipo "texto": aceita o texto pela URL (use {texto}). tipo "manual": só abre a rede; a pessoa cola o texto
-   * copiado e anexa a imagem baixada. */
+   * copiado e anexa a imagem baixada. curto: usa a legenda curta (limite de 280 caracteres). */
   var LISTA = [
     { id: 'linkedin', nome: 'LinkedIn', tipo: 'texto', url: 'https://www.linkedin.com/feed/?shareActive=true&text={texto}' },
-    { id: 'x', nome: 'X', tipo: 'texto', url: 'https://twitter.com/intent/tweet?text={texto}' },
+    { id: 'x', nome: 'X', tipo: 'texto', curto: true, url: 'https://twitter.com/intent/tweet?text={texto}' },
     { id: 'whatsapp', nome: 'WhatsApp', tipo: 'texto', url: 'https://wa.me/?text={texto}' },
     { id: 'telegram', nome: 'Telegram', tipo: 'texto', url: 'https://t.me/share/url?url=%20&text={texto}' },
     { id: 'facebook', nome: 'Facebook', tipo: 'manual', url: 'https://www.facebook.com/' },

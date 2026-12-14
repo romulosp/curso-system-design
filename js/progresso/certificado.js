@@ -56,7 +56,7 @@
       .map(function (n) { return { numero: n.numero, titulo: opcoes.titulos[n.numero] }; });
     return { nome: opcoes.nome, data: dataBr(opcoes.agora), niveis: concluidos,
       texto: 'Certificamos que ' + (opcoes.nome || 'a pessoa estudante') + ' concluiu ' + (extra ? 'os níveis avançados do ' : 'o ') +
-        'Treinamento de System Design. Desenvolvido por: Rômulo Penha.' };
+        'Treinamento de System Design.' };
   }
 
   return { avancado: avancado, nome: nome, salvarNome: salvarNome, disponivel: disponivel, dados: dados, limparNome: limparNome, MAX_NOME: MAX_NOME };

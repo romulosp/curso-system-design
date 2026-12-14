@@ -10,16 +10,20 @@
 })(typeof self !== 'undefined' ? self : this, function (destinos) {
   'use strict';
 
-  /* [{id, nome, tipo, url}]: "texto" leva o texto codificado na URL; "manual" abre só a rede. */
-  function links(texto) {
+  /* [{id, nome, tipo, url}]: "texto" leva o texto codificado na URL; "manual" abre só a rede.
+   * Destinos com "curto" (X) usam textoCurto quando houver. */
+  function links(texto, textoCurto) {
     return destinos.LISTA.map(function (d) {
-      return { id: d.id, nome: d.nome, tipo: d.tipo, url: d.tipo === 'texto' ? d.url.replace('{texto}', encodeURIComponent(texto)) : d.url };
+      var t = d.curto && textoCurto ? textoCurto : texto;
+      return { id: d.id, nome: d.nome, tipo: d.tipo, url: d.tipo === 'texto' ? d.url.replace('{texto}', encodeURIComponent(t)) : d.url };
     });
   }
 
-  function nomeArquivo(panorama) {
+  /* panorama-<etapa>.png no formato post (nome antigo); -retrato e -stories nos outros. */
+  function nomeArquivo(panorama, formato) {
     var base = String(panorama.etapaId).replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
-    return 'panorama-' + base + '.png';
+    var sufixo = formato === 'retrato' || formato === 'stories' ? '-' + formato : '';
+    return 'panorama-' + base + sufixo + '.png';
   }
 
   function abrirNovaAba(win, url) {

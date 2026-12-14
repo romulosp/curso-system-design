@@ -88,7 +88,8 @@
         nota: r.nota, minimo: Q.motor.NOTA_MINIMA,
         tituloDe: tituloDe, nivelDe: nivelDe });
       P.historico.salvar(SD.core.store, p);
-      var m = P.renderPanorama.montar(p, { win: win, nome: P.certificado.nome(SD.core.store), compartilhar: P.compartilhar, imagem: P.imagem }, doc);
+      var m = P.renderPanorama.montar(p, { win: win, nome: P.certificado.nome(SD.core.store), compartilhar: P.compartilhar,
+        imagem: P.imagem, frases: P.frases, salvarNome: function (v) { return P.certificado.salvarNome(SD.core.store, v); } }, doc);
       alvo.appendChild(m.no);
     }
 

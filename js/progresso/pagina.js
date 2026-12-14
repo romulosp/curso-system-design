@@ -86,7 +86,8 @@
       if (!ordem.length) { return; }
       estado.ui.panoramas.appendChild(dom.el('h2', {}, 'Seus panoramas', doc));
       ordem.forEach(function (id) {
-        var m = P.renderPanorama.montar(salvos[id], { win: win, nome: P.certificado.nome(store), compartilhar: P.compartilhar, imagem: P.imagem }, doc);
+        var m = P.renderPanorama.montar(salvos[id], { win: win, nome: P.certificado.nome(store), compartilhar: P.compartilhar, imagem: P.imagem,
+          frases: P.frases, salvarNome: function (v) { return P.certificado.salvarNome(store, v); } }, doc);
         estado.ui.panoramas.appendChild(dom.el('details', { class: 'panorama-salvo' }, [dom.el('summary', {}, salvos[id].titulo + ' · ' + salvos[id].nota + '%', doc), m.no], doc));
       });
     }

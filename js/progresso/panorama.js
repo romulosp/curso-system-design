@@ -29,7 +29,7 @@
   }
 
   function texto(rotuloEtapa, nota) {
-    return 'Concluí ' + rotuloEtapa + ' do Treinamento de System Design com nota ' + nota + '%. Desenvolvido por: ' + AUTOR + '.';
+    return 'Concluí ' + rotuloEtapa + ' do Treinamento de System Design com ' + nota + '% de aproveitamento.';
   }
 
   /* Pontuações são opcionais para manter chamadas com gabaritos legados por índice. */
@@ -54,9 +54,15 @@
     });
     var aprovado = entrada.nota >= entrada.minimo;
     var r = rotulo(entrada.etapa, entrada.tituloDe);
+    var mods = entrada.etapa.modulos || [];
+    /* nivel e nomeEtapa alimentam a arte e as frases do certificado. */
+    var nivel = mods.length ? Number(entrada.nivelDe(mods[0])) : null;
+    if (nivel !== null && isNaN(nivel)) { nivel = null; }
+    var nomeEtapa = entrada.etapa.tipo === 'modulo' ? entrada.tituloDe(mods[0]) : entrada.etapa.titulo;
     var panorama = {
       etapaId: entrada.etapa.id, tipo: entrada.etapa.tipo,
       titulo: entrada.etapa.tipo === 'modulo' ? entrada.etapa.titulo + ': ' + entrada.tituloDe(entrada.etapa.modulos[0]) : entrada.etapa.titulo,
+      nomeEtapa: nomeEtapa, nivel: nivel,
       rotulo: r, nota: entrada.nota, aprovado: aprovado, acertos: acertos, total: prova.length, cobriu: cobriu,
       fortes: cobriu.filter(function (c) { return c.percentual >= FORTE; }).map(function (c) { return c.titulo; }),
       melhorar: cobriu.filter(function (c) { return c.percentual < FRACO; }).map(function (c) { return { modulo: c.modulo, titulo: c.titulo, percentual: c.percentual }; }),

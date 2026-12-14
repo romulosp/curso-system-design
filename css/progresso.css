@@ -27,7 +27,33 @@ progress { width: 100%; height: 1.2rem; }
 
 .compartilhar .botao { text-decoration: none; }
 
-.texto-compartilhar { padding: 0.6rem 0.8rem; border-left: 4px solid var(--cor-borda); font-style: italic; }
+.texto-compartilhar { display: block; box-sizing: border-box; width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--cor-borda); border-left: 4px solid var(--cor-destaque); border-radius: 0.4rem; background: var(--cor-superficie); color: var(--cor-texto); font: inherit; line-height: 1.5; white-space: pre-wrap; resize: vertical; }
+
+.rotulo-legenda { display: block; font-weight: 600; margin: 1rem 0 0.3rem; }
+
+.campo-nome { margin: 0.75rem 0 1rem; }
+
+.campo-nome label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+
+.campo-nome-linha { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+.campo-nome input { flex: 1 1 16rem; max-width: 28rem; padding: 0.5rem 0.7rem; border: 1px solid var(--cor-borda); border-radius: 0.4rem; background: var(--cor-fundo); color: var(--cor-texto); font: inherit; }
+
+.campo-nome input:focus-visible, .seletor-formato input:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
+
+.dica-nome:empty { display: none; }
+
+.seletor-formato { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border: 1px solid var(--cor-borda); border-radius: 0.5rem; }
+
+.seletor-formato legend { font-weight: 600; padding: 0 0.3rem; }
+
+.opcao-formato { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+.previa-compartilhar { margin: 0 0 1rem; }
+
+.previa-arte { display: block; max-width: 100%; max-height: 32rem; width: auto; height: auto; border: 1px solid var(--cor-borda); border-radius: 0.75rem; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+
+.previa-arte:not([src]) { display: none; }
 
 .dica { font-size: 0.9rem; color: var(--cor-texto-suave); }
 

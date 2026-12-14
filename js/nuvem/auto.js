@@ -21,7 +21,8 @@
     var conta = SD.nuvem.conta.create({ win: win, config: config });
     var drive = SD.nuvem.drive.create({ fetch: function (u, o) { return win.fetch(u, o); }, acesso: conta.acesso });
     var sinc = SD.nuvem.sincronizar.create({ store: SD.core.store, backup: SD.progresso.backup, mesclar: SD.nuvem.mesclar,
-      drive: drive, conta: conta, sincronia: SD.core.sincronia, versao: SD.core.versao });
+      drive: drive, conta: conta, sincronia: SD.core.sincronia, versao: SD.core.versao,
+      certificado: SD.progresso.certificado || null });
     return { config: config, conta: conta, drive: drive, sinc: sinc };
   }
 

@@ -20,6 +20,7 @@
     var conta = opcoes.conta;
     var sincronia = opcoes.sincronia;
     var versao = opcoes.versao;
+    var certificado = opcoes.certificado || null;
     var fila = Promise.resolve();
     var aplicando = false;
 
@@ -58,6 +59,25 @@
       }
     }
 
+    /* Sem nome no certificado, usa o nome da conta Google, uma vez por conta: nunca troca um nome já salvo,
+     * e quem apagar o nome não o vê voltar. Falha ao perguntar o nome ao Google não atrapalha a sincronização. */
+    function preencherNome() {
+      var e = conta.estado();
+      if (!certificado || !e.conta || e.nomeUsado === e.conta) { return Promise.resolve(); }
+      if (certificado.nome(store)) { conta.salvar({ nomeUsado: e.conta }); return Promise.resolve(); }
+      var salvo = certificado.limparNome(e.nome);
+      var obter = salvo ? Promise.resolve(salvo) : drive.conta().then(function (quem) {
+        var achado = certificado.limparNome(quem.nome);
+        if (achado) { conta.salvar({ nome: achado }); }
+        return achado;
+      });
+      return obter.then(function (n) {
+        if (!n || certificado.nome(store)) { return; }
+        certificado.salvarNome(store, n);
+        conta.salvar({ nomeUsado: e.conta });
+      }, function () {});
+    }
+
     function umaVez() {
       return drive.ler().then(function (arquivo) {
         var remoto = doArquivo(arquivo);
@@ -68,10 +88,10 @@
           conta.salvar({ ultima: new Date().toISOString(), base: { caderno: caderno } });
           return { mudou: r.mudouLocal.length };
         };
-        if (!r.mudouRemoto) { return fim(); }
+        if (!r.mudouRemoto) { return preencherNome().then(fim); }
         var texto = JSON.stringify({ app: backup.APP, versao: backup.VERSAO, versaoCurso: versao ? versao.NUMERO : null,
           exportadoEm: new Date().toISOString(), dados: r.dados, carimbos: r.carimbos });
-        return drive.gravar(texto, arquivo ? arquivo.id : null).then(fim);
+        return drive.gravar(texto, arquivo ? arquivo.id : null).then(preencherNome).then(fim);
       });
     }
 

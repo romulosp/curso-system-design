@@ -13,6 +13,29 @@
 
   function posicionar(el, no) { el.setAttribute('style', 'left:' + no.x + '%;top:' + no.y + '%'); }
 
+  /* Trilhas tracejadas entre origem e destino de cada pacote, em SVG com as mesmas coordenadas em % do palco.
+   * Mostram a direção do fluxo mesmo com "reduzir movimento". Sem createElementNS, o palco fica sem trilhas. */
+  var SVG = 'http://www.w3.org/2000/svg';
+  function svg(doc, tag, attrs) {
+    var el = doc.createElementNS(SVG, tag);
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    return el;
+  }
+  function criarTrilhas(doc) {
+    if (!doc || typeof doc.createElementNS !== 'function') { return null; }
+    return svg(doc, 'svg', { class: 'anim-trilhas', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  }
+  function desenharTrilhas(trilhas, doc, pacotes, porId) {
+    if (!trilhas) { return; }
+    dom.clear(trilhas);
+    pacotes.forEach(function (k, i) {
+      var de = porId[k.de];
+      var para = porId[k.para];
+      trilhas.appendChild(svg(doc, 'line', { class: 'anim-trilha', 'data-ordem': Math.min(i, 3),
+        x1: de.x, y1: de.y, x2: para.x, y2: para.y }));
+    });
+  }
+
   function contem(lista, id) { return (lista || []).indexOf(id) >= 0; }
 
   function diagrama(r, doc, win) {
@@ -24,8 +47,9 @@
       return el;
     });
     var pacotes = dom.el('div', { class: 'anim-pacotes' }, [], doc);
+    var trilhas = criarTrilhas(doc);
     return {
-      el: dom.el('div', { class: 'anim-palco', 'aria-hidden': 'true' }, nos.concat([pacotes]), doc),
+      el: dom.el('div', { class: 'anim-palco', 'aria-hidden': 'true' }, [trilhas].concat(nos, [pacotes]), doc),
       desenhar: function (p) {
         r.nos.forEach(function (n, i) {
           var caido = contem(p.caidos, n.id);
@@ -34,9 +58,11 @@
           nos[i].textContent = n.rotulo + (caido ? ' (fora)' : '') + (p.notas && p.notas[n.id] ? ': ' + p.notas[n.id] : '');
         });
         dom.clear(pacotes);
+        desenharTrilhas(trilhas, doc, p.pacotes || [], porId);
         var reduz = reduzMovimento(win);
-        (p.pacotes || []).forEach(function (k) {
-          var el = dom.el('span', { class: 'anim-pacote' }, '', doc);
+        (p.pacotes || []).forEach(function (k, i) {
+          /* data-ordem escalona a saída de vários pacotes no mesmo passo (atraso definido no CSS). */
+          var el = dom.el('span', { class: 'anim-pacote', 'data-ordem': Math.min(i, 3) }, '', doc);
           posicionar(el, porId[reduz ? k.para : k.de]);
           pacotes.appendChild(el);
           if (!reduz) { win.setTimeout(function () { posicionar(el, porId[k.para]); }, 40); }
@@ -95,6 +121,7 @@
         var par = r.pares[p.par];
         var resolvido = p.estado === 'mitigacao';
         status.textContent = 'Falha ' + (p.par + 1) + ' de ' + r.pares.length + ' · Sistema: ' + (resolvido ? 'protegido ✔' : 'em risco ✖');
+        status.className = 'anim-status ' + (resolvido ? 'protegido' : 'em-risco');
         falha.className = 'anim-cartao' + (resolvido ? '' : ' caido');
         falha.children[1].textContent = par.falha;
         mitigacao.className = 'anim-cartao' + (resolvido ? ' ativo' : ' oculto');

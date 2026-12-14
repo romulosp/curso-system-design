@@ -12,6 +12,9 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.16.0', data: '2026-12-14', itens: [
+      'Animações mais fluidas: o caminho de cada pacote aparece tracejado, as caixas brilham ao receber e tremem ao cair, a legenda surge a cada passo, as barras crescem e uma barra de progresso mostra quanto da animação já passou.',
+      'Com o foco na animação, as setas, o espaço e a tecla Home controlam os passos, e a velocidade escolhida também acelera os movimentos. Com "reduzir movimento" ligado no sistema, tudo continua passo a passo, sem deslocamento.'] },
     { versao: '1.15.0', data: '2026-12-14', itens: [
       'Cada conteúdo da trilha mostra o tempo previsto de leitura, e cada nível mostra o total.',
       'As avaliações têm cronômetro com o tempo médio de entrevista para cada tipo de questão; se o tempo acabar, a prova é encerrada e corrigida (há opção de tempo estendido, +20%).',

@@ -23,6 +23,8 @@
         dom.el('p', { class: 'nivel-quando' }, nivel.quando, doc),
         dom.el('ul', { class: 'nivel-padroes', 'aria-label': 'Padrões do nível' },
           nivel.padroes.map(function (p) { return dom.el('li', {}, p, doc); }), doc),
+        nivel.minutos ? dom.el('p', { class: 'nivel-tempo' }, [dom.el('span', { 'aria-hidden': 'true' }, '⏱ ', doc),
+          '≈ ' + nivel.minutos + ' min de leitura'], doc) : null,
         dom.el('p', { class: 'nivel-estado' }, [
           dom.el('span', { 'aria-hidden': 'true' }, estado.icone + ' ', doc),
           estado.rotulo

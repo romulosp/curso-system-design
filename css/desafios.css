@@ -32,3 +32,54 @@
 .referencia { border: 1px solid var(--cor-borda); border-radius: 0.6rem; padding: 0.75rem 1rem; margin: 1rem 0; }
 
 .referencia summary { font-weight: 700; cursor: pointer; }
+
+/* Desafios interativos (Change 43): montagem, execução ao vivo, mapa, pipeline e barras. Estado sempre com texto. */
+.titulo-interativos { margin-top: 2rem; }
+.inspirado { font-size: 0.9rem; color: var(--cor-texto-suave); font-weight: 600; }
+.montagem-desafio, .ao-vivo { border: 1px solid var(--cor-borda); border-radius: 0.6rem; padding: 0.75rem 1rem; margin: 1rem 0; background: var(--cor-superficie); }
+.grupo-desafio { border: 1px solid var(--cor-borda); border-radius: 0.5rem; margin: 0.6rem 0; padding: 0.4rem 0.8rem; }
+.grupo-desafio legend { font-weight: 700; padding: 0 0.3rem; }
+.opcao-desafio { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.3rem 0; }
+.opcao-desafio input { margin-top: 0.3rem; }
+.deslizante { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.deslizante input[type=range] { flex: 1 1 12rem; }
+.valor-deslizante { font-weight: 700; font-variant-numeric: tabular-nums; }
+.barra-desafio { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr minmax(8rem, auto); gap: 0.5rem; align-items: center; margin: 0.35rem 0; }
+.barra-trilho { display: block; height: 0.8rem; border: 1px solid var(--cor-borda); border-radius: 0.4rem; overflow: hidden; }
+.barra-cheia { display: block; height: 100%; background: var(--cor-destaque); }
+.barra-alerta .barra-cheia { background: var(--cor-erro); }
+.barra-alerta .barra-rotulo { font-weight: 700; }
+.barra-texto { font-variant-numeric: tabular-nums; }
+.metricas-desafio { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
+.metricas-desafio dt { font-weight: 600; }
+.metricas-desafio dd { margin: 0; font-variant-numeric: tabular-nums; }
+.relogio-desafio { font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.decisao-desafio:not(:empty) { border: 2px solid currentColor; border-radius: 0.5rem; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
+.decisao-desafio .pergunta { font-weight: 700; }
+.acoes-desafio .botao, .decisao-desafio .botao { margin: 0.2rem 0.4rem 0.2rem 0; }
+.alerta-ativo { font-weight: 700; padding: 0.3rem 0.6rem; border: 2px solid var(--cor-erro); border-radius: 0.4rem; }
+.alerta-ok { font-weight: 600; }
+.logs-incidente { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.botao-mini { padding: 0.1rem 0.5rem; margin: 0 0.15rem; border: 1px solid var(--cor-borda); border-radius: 0.3rem; background: var(--cor-superficie); color: inherit; cursor: pointer; }
+.botao-mini:disabled { opacity: 0.5; cursor: not-allowed; }
+.paleta-blocos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+.pipeline { list-style: none; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.bloco-pipeline { border: 2px solid var(--cor-borda); border-radius: 0.5rem; padding: 0.4rem 0.6rem; background: var(--cor-superficie); }
+.bloco-pipeline:not(:last-child)::after { content: ' →'; font-weight: 700; }
+.bloco-fixo { border-style: dashed; }
+.bloco-alerta { border-color: var(--cor-erro); font-weight: 600; }
+.avisos-pipeline { padding-left: 1.2rem; }
+.mapa-mundi { display: grid; gap: 0.5rem; grid-template-columns: repeat(3, 1fr);
+  grid-template-areas: "an eu asia" "as . oc"; }
+.regiao { border: 2px solid var(--cor-borda); border-radius: 0.8rem; padding: 0.5rem 0.7rem; background: var(--cor-superficie); }
+.regiao h4 { margin: 0 0 0.3rem; }
+.regiao p { margin: 0.2rem 0; }
+.regiao-an { grid-area: an; } .regiao-eu { grid-area: eu; } .regiao-asia { grid-area: asia; } .regiao-as { grid-area: as; } .regiao-oc { grid-area: oc; }
+.regiao-alerta { border-color: var(--cor-erro); }
+.linha-tempo { padding-left: 1.2rem; }
+.comparacao { padding-left: 1.2rem; }
+.espectador-teste { font-weight: 700; }
+@media (max-width: 640px) {
+  .mapa-mundi { grid-template-columns: 1fr; grid-template-areas: "an" "eu" "asia" "as" "oc"; }
+  .barra-desafio { grid-template-columns: 1fr; }
+}

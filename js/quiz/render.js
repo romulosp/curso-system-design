@@ -86,6 +86,8 @@
       aviso.textContent = '';
       onCorrigir(respostas.slice());
     });
+    /* Tempo esgotado (Change 43): envia como está; em branco conta como errada. */
+    form.enviarComoEsta = function () { onCorrigir(respostas.slice()); };
     return form;
   }
 
@@ -103,7 +105,9 @@
       atalhos[i].setAttribute('aria-label', 'Questão ' + (i + 1) + (pronta ? ', respondida' : ', sem resposta'));
       status.textContent = respondidas + ' de ' + total + ' respondidas';
     });
-    return dom.el('div', { class: 'execucao-prova' }, [guia, form], doc);
+    var bloco = dom.el('div', { class: 'execucao-prova' }, [guia, form], doc);
+    bloco.enviarComoEsta = form.enviarComoEsta;
+    return bloco;
   }
 
   /* Cada alternativa com a cor e o motivo; o estado também vai em símbolo e palavra (nunca só na cor). */
@@ -160,6 +164,13 @@
       dom.el('p', {}, !parcial ? 'Você acertou ' + r.acertos + ' de ' + r.total + ' questões.' :
         'Você obteve ' + pontos(r.acertos) + ' de ' + r.total + ' pontos.', doc)
     ];
+    if (opcoes.esgotado) {
+      filhos.push(dom.el('p', { class: 'aviso-tempo' }, '⏱ Tempo esgotado: a prova foi enviada como estava. ' +
+        opcoes.esgotado.emBranco + (opcoes.esgotado.emBranco === 1 ? ' questão ficou' : ' questões ficaram') +
+        ' sem resposta e conta' + (opcoes.esgotado.emBranco === 1 ? '' : 'm') + ' como errada' +
+        (opcoes.esgotado.emBranco === 1 ? '.' : 's.'), doc));
+    }
+    if (opcoes.estendido) { filhos.push(dom.el('p', { class: 'aviso-tempo' }, 'Feita com tempo estendido (+20%).', doc)); }
     if (r.dificuldades && (r.dificuldades.faceisMedias.total || r.dificuldades.dificeis.total)) {
       var faceis = r.dificuldades.faceisMedias;
       var dificeis = r.dificuldades.dificeis;

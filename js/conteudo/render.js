@@ -4,14 +4,14 @@
   if (typeof module === 'object' && module.exports) {
     require('../animacoes/roteiros/indice.js');
     module.exports = factory(require('../core/dom.js'), require('../animacoes/motor.js'), require('../animacoes/render.js'),
-      require('../animacoes/bloco.js'), require('../animacoes/gerar.js'));
+      require('../animacoes/bloco.js'), require('../animacoes/gerar.js'), require('./tempo.js'));
   } else {
     root.SD = root.SD || {};
     root.SD.conteudo = root.SD.conteudo || {};
     var anim = root.SD.animacoes || {};
-    root.SD.conteudo.render = factory(root.SD.core.dom, anim.motor, anim.render, anim.bloco, anim.gerar);
+    root.SD.conteudo.render = factory(root.SD.core.dom, anim.motor, anim.render, anim.bloco, anim.gerar, root.SD.conteudo.tempo);
   }
-})(typeof self !== 'undefined' ? self : this, function (dom, motor, animacao, blocos, gerar) {
+})(typeof self !== 'undefined' ? self : this, function (dom, motor, animacao, blocos, gerar, tempo) {
   'use strict';
 
   /* "Ver animação" embaixo de um bloco, quando há roteiro (Change 14). */
@@ -190,6 +190,8 @@
     return dom.el('article', { class: 'item-conteudo', id: dados.id, 'aria-labelledby': dados.id + '-titulo' }, [
       dom.el('h2', { id: dados.id + '-titulo' }, cabeca, doc),
       dados.desde ? dom.el('p', { class: 'selo selo-novo' }, 'Novo na versão ' + dados.desde, doc) : null,
+      tempo ? dom.el('p', { class: 'tempo-leitura' }, [dom.el('span', { 'aria-hidden': 'true' }, '⏱ ', doc),
+        tempo.rotulo(tempo.minutos(dados))], doc) : null,
       dom.el('p', { class: 'resumo' }, dados.resumo, doc)
     ].concat(corpo), doc);
   }
@@ -200,6 +202,7 @@
       dom.el('ol', {}, itens.map(function (i) {
         return dom.el('li', {}, [
           dom.el('a', { href: '#' + i.id }, i.titulo, doc),
+          tempo ? dom.el('span', { class: 'tempo-sumario' }, ' (≈ ' + tempo.minutos(i) + ' min)', doc) : null,
           dom.el('ol', {}, titulos(i).map(function (t) {
             return dom.el('li', {}, dom.el('a', { href: '#' + t.id }, t.rotulo, doc), doc);
           }), doc)

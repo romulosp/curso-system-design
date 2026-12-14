@@ -18,18 +18,29 @@
     var cenario = typeof opcoes.cenario === 'string' ? cenarios.porId(opcoes.cenario) : opcoes.cenario;
     var cfg = padroes.configurar(opcoes.padroes);
     var g = random(opcoes.semente === undefined ? 2026 : opcoes.semente);
-    var fracaoLeitura = opcoes.fracaoLeitura === undefined ? B.fracaoLeitura : opcoes.fracaoLeitura;
+    var fracaoLeitura = opcoes.fracaoLeitura !== undefined ? opcoes.fracaoLeitura :
+      cenario.fracaoLeitura !== undefined ? cenario.fracaoLeitura : B.fracaoLeitura;
     var total = metricas.criarHistograma();
     var anel = [];
     for (var k = 0; k < 10; k++) { anel.push(metricas.criarHistograma()); }
     var coletor = metricas.criarColetor();
     var s = { passo: 0, fila: 0, espera: 0, backlog: 0, servidores: cfg.servidoresIniciais, pendentes: [],
-      aberto: false, abreAte: 0, falhaMedia: 0, ultimaDescida: 0, taxaMedia: 0, degradadas: 0 };
+      aberto: false, abreAte: 0, falhaMedia: 0, ultimaDescida: 0, taxaMedia: 0, degradadas: 0, bots: 0 };
     var c = { chegadas: 0, atendidas: 0, recusadas: 0, erros: 0 };
     var seg = { chegadas: 0, cpu: 0, banco: 0, n: 0 };
     var antes = { atendidas: 0, recusadas: 0, erros: 0 };
 
     function t() { return s.passo * B.dt; }
+
+    /* Uso de um recurso; com capacidade zero (banco fora do ar), qualquer pedido o satura (Change 43). */
+    function uso(pedido, capacidade) { return capacidade > 0 ? pedido / capacidade : (pedido > 0 ? 1 : 0); }
+
+    /* Capacidade de escrita: com chave quente, o shard mais carregado limita o conjunto (Change 43). */
+    function fatorShards() {
+      if (cfg.shards <= 1) { return 1; }
+      var h = cenario.chaveQuente;
+      return h ? 1 / (h + (1 - h) / cfg.shards) : cfg.shards * B.desequilibrioShards;
+    }
 
     function amostra(ms, peso) {
       total.adicionar(ms, peso);
@@ -69,6 +80,8 @@
       if (s.passo >= cenario.duracao * PASSOS_POR_SEGUNDO) { return false; }
       var ruido = (g.next() * 2 - 1) * B.ruido;
       var chegam = Math.max(0, cenario.taxa(t()) * B.dt * (1 + ruido));
+      var bots = cenario.bots ? Math.max(0, cenario.bots(t()) * B.dt * (1 + ruido)) : 0;
+      if (cfg.limite) { s.bots += bots; } else { chegam += bots; }
       c.chegadas += chegam;
       var capSeg = s.servidores * B.capacidadeServidor;
       var capApp = capSeg * B.dt;
@@ -80,10 +93,12 @@
 
       var leit = servido * fracaoLeitura;
       var esc = servido - leit;
-      var acertos = cfg.cache ? leit * B.acertoCache * Math.min(1, t() / B.aquecimentoCache) : 0;
+      var acertos = cfg.cache ? leit * B.acertoCache * Math.min(1, t() / B.aquecimentoCache) *
+        (cenario.acertoCache ? cenario.acertoCache(t()) : 1) : 0;
       var leitBanco = leit - acertos;
-      var capLeit = (1 + cfg.replicas) * B.bancoLeitura * B.dt;
-      var capEsc = B.bancoEscrita * B.dt * (cfg.shards > 1 ? cfg.shards * B.desequilibrioShards : 1);
+      var ligado = cenario.bancoFora && cenario.bancoFora(t()) ? 0 : 1;
+      var capLeit = (1 + cfg.replicas) * B.bancoLeitura * B.dt * ligado;
+      var capEsc = B.bancoEscrita * B.dt * fatorShards() * ligado;
       var degradadas = 0, okL = 0, okE = 0, aceitas = 0, falhas = 0, tentativas = 0, usoL = 0, usoE = 0;
 
       if (cfg.breaker && s.aberto) {
@@ -93,19 +108,19 @@
         okL = Math.min(leitBanco, capLeit);
         falhas += leitBanco - okL;
         tentativas += leitBanco;
-        usoL = leitBanco / capLeit;
+        usoL = uso(leitBanco, capLeit);
         if (cfg.fila) {
           aceitas = Math.min(esc, B.backlogMax - s.backlog);
           c.erros += esc - aceitas;
           s.backlog += aceitas;
           var gravadas = Math.min(s.backlog, capEsc);
           s.backlog -= gravadas;
-          usoE = gravadas / capEsc;
+          usoE = uso(gravadas, capEsc);
         } else {
           okE = Math.min(esc, capEsc);
           falhas += esc - okE;
           tentativas += esc;
-          usoE = esc / capEsc;
+          usoE = uso(esc, capEsc);
         }
         c.erros += leitBanco - okL + (cfg.fila ? 0 : esc - okE);
       }
@@ -173,7 +188,7 @@
         t: t(), terminou: s.passo >= cenario.duracao * PASSOS_POR_SEGUNDO,
         chegadas: jan.chegadas, atendidas: jan.atendidas, recusadas: jan.recusadas, erros: jan.erros,
         taxaErro: jan.taxaErro, taxaRecusa: jan.taxaRecusa, fila: s.fila, espera: s.espera, backlog: s.backlog,
-        servidores: s.servidores, degradadas: s.degradadas, breakerAberto: s.aberto,
+        servidores: s.servidores, degradadas: s.degradadas, breakerAberto: s.aberto, botsBloqueados: s.bots,
         esperaSegundos: s.espera / (B.fracaoEntrada * s.servidores * B.capacidadeServidor),
         p50: total.quantil(0.5), p95: total.quantil(0.95), p99: total.quantil(0.99),
         picoFila: metricas.maximo(recorte('fila')), picoP95: metricas.maximo(recorte('p95')),

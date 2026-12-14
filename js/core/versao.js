@@ -12,6 +12,12 @@
   'use strict';
 
   var NOVIDADES = [
+    { versao: '1.15.0', data: '2026-12-14', itens: [
+      'Cada conteúdo da trilha mostra o tempo previsto de leitura, e cada nível mostra o total.',
+      'As avaliações têm cronômetro com o tempo médio de entrevista para cada tipo de questão; se o tempo acabar, a prova é encerrada e corrigida (há opção de tempo estendido, +20%).',
+      'O simulador ganhou 6 casos: dia inteiro, ataque de bots, banco fora do ar, chave quente, sensores e cache que expira de uma vez.',
+      'Seis desafios interativos inspirados em casos reais: celebridade postou (Twitter/X), final da Copa no delivery, fábrica de vídeos (YouTube), show do ano, estreia mundial (Netflix) e final ao vivo (Twitch/YouTube Live).',
+      'Os níveis e os laboratórios só abrem depois de aprovados os testes anteriores, mesmo que o número seja trocado no endereço (por exemplo nivel.html?n=5); no site, o endereço também não aceita mais um pacote de progresso (sd=).'] },
     { versao: '1.14.0', data: '2026-12-14', itens: [
       'Cada um dos 17 módulos ganhou um banco de 200 questões, e cada teste sorteia 15 delas (35% fáceis ou médias, 65% difíceis).',
       'Oito formatos de questão: escolha única, verdadeiro ou falso, várias corretas, ordenar, associar, completar lacunas, cálculo e resposta curta.'] },

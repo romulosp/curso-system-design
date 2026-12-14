@@ -3,6 +3,8 @@
  * escolha feita em uma página valha em todas, cada chave sd.v1.* ganha um carimbo de alteração (em "sd.sinc") e,
  * a cada clique em um link interno, o endereço leva um pacote com os valores e carimbos. A página que abre fica com
  * o valor mais recente de cada chave, grava no próprio armazenamento e limpa o endereço. Nada sai do computador.
+ * Só vale fora da web (file:// e o aplicativo): em http(s) o armazenamento já é um só para o site, e um pacote no
+ * endereço é ignorado e removido, para que ninguém libere níveis colando um progresso forjado na URL.
  * Carregado no <head>, logo depois de namespace.js e antes de tema.js. */
 (function (root, factory) {
   var api = factory();
@@ -78,6 +80,11 @@
     return m ? m[1] : null;
   }
 
+  /* Em http(s) o pacote não é necessário nem aceito. */
+  function naWeb(win) {
+    try { return !!(win.location && /^https?:$/i.test(win.location.protocol || '')); } catch (e) { return false; }
+  }
+
   function create(win) {
     var ls = null;
     try { ls = win.localStorage || null; } catch (e) { ls = null; }
@@ -138,7 +145,7 @@
       var busca = win.location ? win.location.search : '';
       var texto = doEndereco(busca);
       if (texto === null) { return 0; }
-      var pacote = decodificar(texto);
+      var pacote = naWeb(win) ? null : decodificar(texto);
       var mudancas = pacote ? juntar(localAtual(), pacote) : [];
       var meta = lerMeta();
       var gravou = true;
@@ -176,7 +183,7 @@
 
     function ligarLinks() {
       var doc = win.document;
-      if (!doc || !doc.addEventListener) { return; }
+      if (!doc || !doc.addEventListener || naWeb(win)) { return; }
       function decorar(evento) {
         var no = evento.target;
         while (no && String(no.tagName).toLowerCase() !== 'a') { no = no.parentNode; }
@@ -197,5 +204,5 @@
   }
 
   return { create: create, codificar: codificar, decodificar: decodificar, juntar: juntar, comPacote: comPacote,
-    semPacote: semPacote, META: META, PARAM: PARAM, VERSAO: VERSAO, MAX_TEXTO: MAX_TEXTO };
+    semPacote: semPacote, naWeb: naWeb, META: META, PARAM: PARAM, VERSAO: VERSAO, MAX_TEXTO: MAX_TEXTO };
 });

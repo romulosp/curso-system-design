@@ -35,7 +35,11 @@
     SD.app.renderCabecalho.montar(cabecalho, SD.app.navegacao.itens(pagina), tema, doc);
     var ctx = SD.progresso && SD.quiz && SD.conteudo ? SD.progresso.contexto.montar(SD) : null;
     var niveis = SD.app.trilha.niveis(function (n) { return ctx ? ctx.niveis[n].estado : 'liberado'; })
-      .map(function (n) { n.motivo = ctx ? ctx.niveis[n.numero].motivo : ''; return n; });
+      .map(function (n) {
+        n.motivo = ctx ? ctx.niveis[n.numero].motivo : '';
+        if (SD.conteudo && SD.conteudo.tempo) { n.minutos = SD.conteudo.tempo.doNivel(SD.conteudo.registro.porNivel(n.numero)); }
+        return n;
+      });
     SD.app.renderTrilha.montar(trilha, niveis, doc);
     SD.app.tema = tema;
     return { tema: tema, contexto: ctx };

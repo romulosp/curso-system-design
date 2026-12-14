@@ -38,12 +38,45 @@
       } },
     { id: 'constante', titulo: 'Carga constante', pico: 3000,
       descricao: 'Tráfego estável de 3.000 req/s, para ver o efeito de cada padrão sem picos.',
-      taxa: function () { return 3000; } }
+      taxa: function () { return 3000; } },
+    /* Change 43: seis casos com descida, ataque, falha, chave quente, escrita pesada e estouro de cache. */
+    { id: 'dia-inteiro', titulo: 'Um dia inteiro de app de transporte', pico: 7350,
+      descricao: '24 horas comprimidas em 10 minutos: madrugada quase vazia, pico às 8h e outro maior às 18h. Veja o autoscaling subir e descer e o custo cair no vale.',
+      taxa: function (t) {
+        var h = t / DURACAO * 24;
+        return 300 + 5500 * Math.exp(-Math.pow(h - 8, 2) / 2) + 7000 * Math.exp(-Math.pow(h - 18, 2) / 3) +
+          1200 * Math.exp(-Math.pow(h - 13, 2) / 8);
+      } },
+    { id: 'ataque-bots', titulo: 'Ataque de bots', pico: 42000,
+      descricao: 'Pessoas reais mandam 2.000 req/s o tempo todo. Em duas rajadas de 1 minuto, bots somam 40.000 req/s. O rate limiting bloqueia os bots antes de chegarem aos servidores.',
+      taxa: function () { return 2000; },
+      bots: function (t) { return (t >= 120 && t < 180) || (t >= 360 && t < 420) ? 40000 : 0; } },
+    { id: 'banco-fora', titulo: 'O banco cai no meio', pico: 3000,
+      descricao: 'Carga constante de 3.000 req/s e o banco fora do ar entre os minutos 4 e 6. Compare com e sem circuit breaker e fila.',
+      taxa: function () { return 3000; },
+      bancoFora: function (t) { return t >= 240 && t < 360; } },
+    { id: 'chave-quente', titulo: 'Conta famosa num shard só', pico: 4000,
+      descricao: '4.000 req/s com metade de escritas, e 30% delas na mesma conta. O sharding ajuda menos que o esperado, porque o shard da conta famosa satura primeiro.',
+      fracaoLeitura: 0.5, chaveQuente: 0.3,
+      taxa: function () { return 4000; } },
+    { id: 'sensores', titulo: 'Sensores enviando dados', pico: 4000,
+      descricao: 'Milhares de sensores mandam 4.000 req/s, 90% escritas. Cache e réplicas quase não ajudam; fila e sharding fazem a diferença.',
+      fracaoLeitura: 0.1,
+      taxa: function () { return 4000; } },
+    { id: 'cache-estoura', titulo: 'O cache expira todo de uma vez', pico: 6000,
+      descricao: '6.000 req/s quase só de leitura. A cada minuto todas as chaves do cache expiram juntas por 5 segundos e as leituras batem no banco ao mesmo tempo.',
+      fracaoLeitura: 0.95,
+      taxa: function () { return 6000; },
+      acertoCache: function (t) { return t % 60 < 5 ? 0 : 1; } }
   ];
 
   function lista() {
     return CENARIOS.map(function (c) {
-      return { id: c.id, titulo: c.titulo, descricao: c.descricao, duracao: DURACAO, pico: c.pico, taxa: c.taxa };
+      var copia = { id: c.id, titulo: c.titulo, descricao: c.descricao, duracao: DURACAO, pico: c.pico, taxa: c.taxa };
+      ['fracaoLeitura', 'chaveQuente', 'bots', 'bancoFora', 'acertoCache'].forEach(function (k) {
+        if (c[k] !== undefined) { copia[k] = c[k]; }
+      });
+      return copia;
     });
   }
 

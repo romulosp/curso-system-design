@@ -104,3 +104,7 @@
 
 
 .item-conteudo .selo-novo { display: inline-block; margin: 0 0 0.5rem; }
+
+/* Tempo previsto de leitura (Change 43). */
+.tempo-leitura { margin: 0 0 0.5rem; color: var(--cor-texto-suave); font-weight: 600; }
+.tempo-sumario { color: var(--cor-texto-suave); font-size: 0.9em; }

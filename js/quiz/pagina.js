@@ -47,8 +47,37 @@
       dom.clear(alvo);
       alvo.appendChild(dom.el('h1', {}, 'Avaliações', doc));
       alvo.appendChild(dom.el('p', { class: 'introducao' }, 'Faça os testes em ordem. A nota mínima para avançar é ' +
-        Q.motor.NOTA_MINIMA + '%. A cada 3 módulos, na metade e no fim há provas cumulativas.', doc));
+        Q.motor.NOTA_MINIMA + '%. A cada 3 módulos, na metade e no fim há provas cumulativas. Cada avaliação tem tempo ' +
+        'limite, como nas provas técnicas de entrevista: ao zerar, ela é enviada e corrigida como estiver.', doc));
+      if (Q.cronometro) { alvo.appendChild(opcaoEstendido()); }
       alvo.appendChild(Q.render.painel({ plano: plano, estados: res.estados(), dadosDe: res.dados, tituloDe: tituloDe }, doc));
+    }
+
+    function opcaoEstendido() {
+      var caixa = dom.el('input', { type: 'checkbox', id: 'tempo-estendido', checked: Q.cronometro.estendido(SD.core.store) }, [], doc);
+      caixa.addEventListener('change', function () { Q.cronometro.definirEstendido(SD.core.store, !!caixa.checked); });
+      return dom.el('p', { class: 'opcao-tempo' }, [caixa, dom.el('label', { for: 'tempo-estendido' },
+        ' Usar tempo estendido (+20%), para acessibilidade. A nota não muda.', doc)], doc);
+    }
+
+    /* Cronômetro da prova (Change 43): mostra o tempo, avisa a 5 min e a 1 min e envia ao zerar. */
+    function ligarCronometro(etapa, semente, prova, execucao) {
+      var C = Q.cronometro;
+      var estendido = C.estendido(SD.core.store);
+      var relogio = dom.el('p', { class: 'cronometro', role: 'timer', 'aria-live': 'off' }, '', doc);
+      var aviso = dom.el('p', { class: 'aviso-cronometro', role: 'status', 'aria-live': 'polite' }, '', doc);
+      var timer = null;
+      var c = C.create({ store: SD.core.store, etapa: etapa.id, semente: semente, duracao: C.duracao(prova, estendido),
+        agora: function () { return (win.Date || Date).now(); },
+        aoTick: function (r) { relogio.textContent = '⏱ Tempo restante: ' + C.formatar(r); },
+        aoAvisar: function (a) { aviso.textContent = a >= 60 ? 'Faltam ' + C.minutos(a) + ' minuto' + (a >= 120 ? 's.' : '.') : 'Falta menos de 1 minuto.'; },
+        aoEsgotar: function () { parar(); execucao.enviarComoEsta(); } });
+      function parar() { if (timer !== null && win.clearInterval) { win.clearInterval(timer); } timer = null; c.parar(); }
+      function iniciar() {
+        c.tick();
+        if (!c.parado && win.setInterval) { timer = win.setInterval(c.tick, 1000); }
+      }
+      return { relogio: relogio, aviso: aviso, cronometro: c, parar: parar, iniciar: iniciar, estendido: estendido };
     }
 
     /* Panorama de desempenho com os botões de compartilhar (só quando o domínio progresso está carregado). */
@@ -69,13 +98,17 @@
       var prova = Q.motor.montar(Q.provas.sortear(etapa, Q.banco, semente, ultima && ultima.questoes), semente);
       dom.clear(alvo);
       alvo.appendChild(dom.el('h1', {}, Q.render.nomeEtapa(etapa, tituloDe), doc));
-      alvo.appendChild(dom.el('p', { class: 'introducao' }, prova.length + ' questões. Nota mínima: ' + Q.motor.NOTA_MINIMA + '%.', doc));
-      alvo.appendChild(Q.render.montarProva(prova, function (respostas) {
+      var cron = null;
+      var execucao = Q.render.montarProva(prova, function (respostas) {
+        var esgotado = cron && cron.cronometro.parado && cron.cronometro.restante() <= 0 ?
+          { emBranco: prova.filter(function (q, k) { return !Q.formatos.respondida(q, respostas[k]); }).length } : null;
+        if (cron) { cron.parar(); }
         var r = Q.motor.corrigir(prova, respostas, nivelDe);
         res.registrar(etapa.id, r.nota, semente, prova.map(function (q) { return q.id; }));
         var i = plano.indexOf(etapa);
         var animar = SD.animacoes ? function (id) { return SD.animacoes.bloco.bloco(SD.animacoes.motor.obter(id), doc); } : null;
         mostrar(Q.render.resultado({ animar: animar, resultado: r, minimo: Q.motor.NOTA_MINIMA, tituloDe: tituloDe, nivelDe: nivelDe,
+          esgotado: esgotado, estendido: !!(cron && cron.estendido),
           proxima: plano[i + 1] || null, onRefazer: function () { carregarEtapa(etapa); } }, doc));
         if (SD.caderno && r.erradas.length) {
           SD.caderno.motor.registrarErros(SD.core.store, r.erradas.map(function (e) { return e.id; }), (win.Date || Date).now());
@@ -83,7 +116,13 @@
             'As questões erradas foram para o seu Caderno de erros', doc)], doc));
         }
         panorama(etapa, prova, respostas, r);
-      }, doc));
+      }, doc);
+      cron = Q.cronometro ? ligarCronometro(etapa, semente, prova, execucao) : null;
+      alvo.appendChild(dom.el('p', { class: 'introducao' }, prova.length + ' questões' +
+        (cron ? ' · ' + Q.cronometro.minutos(cron.cronometro.duracao) + ' min' : '') + '. Nota mínima: ' + Q.motor.NOTA_MINIMA + '%.', doc));
+      if (cron) { alvo.appendChild(cron.relogio); alvo.appendChild(cron.aviso); }
+      alvo.appendChild(execucao);
+      if (cron) { cron.iniciar(); }
     }
 
     function carregarEtapa(etapa) {

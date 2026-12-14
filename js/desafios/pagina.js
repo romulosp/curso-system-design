@@ -37,6 +37,26 @@
     var estado = { id: id, desafio: null, ui: null, tentativas: 0, ultimo: null };
     if (!id) {
       D.render.painel(alvo, D.cenarios.lista(), melhores.todos(), doc);
+      if (D.interativos && D.renderInterativo && D.interativos.todos().length) {
+        alvo.appendChild(dom.el('h2', { class: 'titulo-interativos' }, 'Desafios interativos', doc));
+        alvo.appendChild(dom.el('p', {}, 'Inspirados em sistemas reais. Cada um tem um jeito diferente de jogar: mapa, controle deslizante, montar blocos, decidir na hora e agir com o relógio correndo.', doc));
+        alvo.appendChild(D.renderInterativo.cartoes(D.interativos.todos(), melhores.todos(), doc));
+      }
+      return estado;
+    }
+    var interativo = D.interativos ? D.interativos.porId(id) : null;
+    if (interativo) {
+      estado.desafio = interativo;
+      estado.ui = D.renderInterativo.montar(alvo, interativo, { win: win, aoTerminar: function (r) {
+        var recorde = melhores.registrar(interativo.id, r.pontos.pontuacao, interativo.resumir(r.escolhas));
+        estado.tentativas += 1;
+        estado.ultimo = { pontos: r.pontos, escolha: r.escolhas, novoRecorde: recorde };
+        if (r.pontos.aprovado && recorde) {
+          SD.core.events.emit('desafio:concluido', { id: interativo.id, pontuacao: r.pontos.pontuacao });
+        }
+        return { novoRecorde: recorde };
+      } }, doc);
+      if (doc.title !== undefined) { doc.title = 'Desafio: ' + interativo.titulo + ' · System Design do zero ao expert'; }
       return estado;
     }
     try {

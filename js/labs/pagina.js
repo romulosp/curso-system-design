@@ -1,4 +1,6 @@
-/* SD.labs.pagina: ponto de entrada do lab.html (painel dos laboratórios e um laboratório por ?id=). */
+/* SD.labs.pagina: ponto de entrada do lab.html (painel dos laboratórios e um laboratório por ?id=).
+ * Com SD.progresso.acesso carregado, o laboratório de um nível ainda bloqueado aparece com cadeado no painel
+ * e, aberto pelo endereço, mostra a tela de bloqueio. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) {
@@ -20,16 +22,18 @@
     }
   }
 
-  function painel(alvo, lista, fontes, doc, dom) {
+  function painel(alvo, lista, fontes, doc, dom, acesso) {
     dom.clear(alvo);
     alvo.appendChild(dom.el('h1', {}, 'Laboratórios', doc));
     alvo.appendChild(dom.el('p', {}, 'Pratique cada padrão isoladamente: mude os parâmetros, execute e veja o efeito.', doc));
     alvo.appendChild(dom.el('ul', { class: 'lista-labs' }, lista.map(function (d) {
+      var info = acesso ? acesso.lab(d.id) : { liberado: true };
       return dom.el('li', { class: 'cartao-lab' }, [
         dom.el('h2', {}, d.titulo.replace('Laboratório: ', ''), doc),
         dom.el('p', {}, d.objetivo, doc),
-        dom.el('p', { class: 'estado-lab' }, fontes['lab-' + d.id] ? '✔ Concluído' : 'Disponível', doc),
-        dom.el('a', { class: 'botao', href: 'lab.html?id=' + d.id }, 'Abrir o laboratório', doc)
+        dom.el('p', { class: 'estado-lab' }, !info.liberado ? '🔒 Bloqueado' : fontes['lab-' + d.id] ? '✔ Concluído' : 'Disponível', doc),
+        info.liberado ? dom.el('a', { class: 'botao', href: 'lab.html?id=' + d.id }, 'Abrir o laboratório', doc) :
+          dom.el('p', { class: 'nivel-motivo' }, info.motivo, doc)
       ], doc);
     }), doc));
   }
@@ -38,6 +42,14 @@
     dom.clear(alvo);
     alvo.appendChild(dom.el('h2', {}, 'Laboratório não encontrado', doc));
     alvo.appendChild(dom.el('p', {}, 'Confira o endereço ou escolha um laboratório da lista.', doc));
+    alvo.appendChild(dom.el('a', { class: 'botao', href: 'lab.html' }, 'Ver todos os laboratórios', doc));
+  }
+
+  function bloqueado(alvo, info, doc, dom) {
+    dom.clear(alvo);
+    alvo.appendChild(dom.el('h1', {}, '🔒 Laboratório bloqueado', doc));
+    alvo.appendChild(dom.el('p', { class: 'nivel-motivo' }, info.motivo, doc));
+    alvo.appendChild(dom.el('p', {}, 'Mudar o endereço não libera o laboratório: ele abre junto com o nível dele.', doc));
     alvo.appendChild(dom.el('a', { class: 'botao', href: 'lab.html' }, 'Ver todos os laboratórios', doc));
   }
 
@@ -55,14 +67,18 @@
     var id = SD.core.router.param('id', win.location ? win.location.search : '');
     var def = id ? SD.labs.registro.porId(id) : null;
     var tela = null;
+    var acesso = SD.progresso && SD.progresso.acesso ? SD.progresso.acesso.create(SD) : null;
+    var info = def && acesso ? acesso.lab(def.id) : null;
     if (!id) {
-      painel(alvo, SD.labs.registro.lista(), xp ? xp.fontes() : {}, doc, dom);
+      painel(alvo, SD.labs.registro.lista(), xp ? xp.fontes() : {}, doc, dom, acesso);
     } else if (!def) {
       naoEncontrado(alvo, doc, dom);
+    } else if (info && !info.liberado) {
+      bloqueado(alvo, info, doc, dom);
     } else {
       tela = SD.labs.comum.montar(alvo, def, { doc: doc, emitir: SD.core.events.emit });
     }
-    return { tema: tema, id: id, def: def, tela: tela };
+    return { tema: tema, id: id, def: def, tela: tela, bloqueado: !!(info && !info.liberado) };
   }
 
   return { iniciar: iniciar, prefereEscuro: prefereEscuro };

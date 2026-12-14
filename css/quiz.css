@@ -97,3 +97,11 @@
 .opcao-texto { font-weight: 700; }
 
 .etapa-nivel { border-left: 6px solid var(--cor-destaque); }
+
+/* Tempo limite das avaliações (Change 43). */
+.cronometro { position: sticky; top: 0; z-index: 2; margin: 0.5rem 0; padding: 0.4rem 0.75rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: var(--cor-superficie, inherit); border: 1px solid currentColor; border-radius: 6px;
+  display: inline-block; }
+.aviso-cronometro:empty { display: none; }
+.aviso-cronometro, .aviso-tempo { font-weight: 600; }
+.opcao-tempo { margin: 0.5rem 0 1rem; }
